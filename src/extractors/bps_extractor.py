@@ -162,6 +162,11 @@ def extract_bps_indicators(
                 if val is None:
                     continue
 
+                # BPS var_id=498 (Neraca Perdagangan) reported in Billion USD (Milyar US$)
+                # during 2017-2020 despite 'Juta US$' metadata, switching to Million USD in 2021.
+                if var_id == 498 and int(year_str) <= 2020:
+                    val = round(float(val) * 1000.0, 2)
+
                 end_dt = period_to_end_date(obs_period)
                 # For historical years whose BPS table was re-saved later, use realistic lag
                 # unless last_update falls within 60 days of period_end_date.
