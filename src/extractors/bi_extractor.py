@@ -160,6 +160,8 @@ def _extract_bi_rate(
                     "release_date": rel_dt,
                     "value": val,
                     "source_detail": "BI SDDS 14-010 (Interest Rates)",
+                    "source_url": cfg["source_url"],
+                    "api_endpoint": params["sdds_url"],
                 }
             )
     except Exception as exc:
@@ -188,6 +190,8 @@ def _extract_bi_rate(
                             "release_date": max(dt, end_dt),
                             "value": val,
                             "source_detail": "BI live table (bi-rate.aspx)",
+                            "source_url": params["web_url"],
+                            "api_endpoint": params["web_url"],
                         }
                     )
     except Exception as exc:
@@ -251,6 +255,8 @@ def _extract_jisdor(
                     "release_date": max(trade_dt, end_dt),
                     "value": val,
                     "source_detail": "BI SDDS 24-010 (Month-End USD/IDR Mid)",
+                    "source_url": cfg["source_url"],
+                    "api_endpoint": params["sdds_url"],
                 }
             )
     except Exception as exc:
@@ -284,6 +290,8 @@ def _extract_jisdor(
                     "release_date": max(trade_dt, end_dt),
                     "value": val,
                     "source_detail": "BI live JISDOR (jisdor/default.aspx)",
+                    "source_url": params["web_url"],
+                    "api_endpoint": params["web_url"],
                 }
             )
     except Exception as exc:
@@ -373,6 +381,8 @@ def _extract_fx_reserves(
                     "release_date": rel_dt,
                     "value": val,
                     "source_detail": "BI SDDS 19-010 (Official Reserve Assets)",
+                    "source_url": cfg["source_url"],
+                    "api_endpoint": params["sdds_url"],
                 }
             )
     except Exception as exc:
@@ -422,6 +432,8 @@ def _extract_fx_reserves(
                             "release_date": max(dt, end_dt),
                             "value": val,
                             "source_detail": "BI live table (cadangan-devisa.aspx)",
+                            "source_url": params["web_url"],
+                            "api_endpoint": params["web_url"],
                         }
                     )
     except Exception as exc:
@@ -497,6 +509,8 @@ def _extract_ikk(
                                 "release_date": max(rel_dt, end_dt).isoformat(),
                                 "value": actual_val,
                                 "source_detail": "TradingEconomics BI Consumer Confidence",
+                                "source_url": te_url,
+                                "api_endpoint": te_url,
                             }
                         )
                         seen_periods.add(obs_period)
@@ -513,6 +527,8 @@ def _extract_ikk(
                             "observation_period": p_period,
                             "value": p_val,
                             "source_detail": "TradingEconomics BI Consumer Confidence (prev)",
+                            "source_url": te_url,
+                            "api_endpoint": te_url,
                         }
                     )
                     seen_periods.add(p_period)
@@ -540,6 +556,8 @@ def _extract_ikk(
                         "observation_period": obs_period,
                         "value": val,
                         "source_detail": "BI Siaran Pers live (Survei Konsumen)",
+                        "source_url": nr_url,
+                        "api_endpoint": nr_url,
                     }
                 )
                 seen_periods.add(obs_period)
@@ -566,6 +584,8 @@ def _extract_ikk(
                                 "observation_period": obs_period,
                                 "value": val,
                                 "source_detail": f"BI Survei Konsumen PDF (SK-{month_id}-{year}.pdf)",
+                                "source_url": cfg["source_url"],
+                                "api_endpoint": pdf_url,
                             }
                         )
                         break
@@ -660,6 +680,8 @@ def _extract_pmi_bi(
                             "observation_period": f"{current_year}-{q_code}",
                             "value": pmi_val,
                             "source_detail": f"BI PMI Report PDF ({Path(pdf_url).name})",
+                            "source_url": report_pages[0],
+                            "api_endpoint": pdf_url,
                         }
                     )
     except Exception as exc:

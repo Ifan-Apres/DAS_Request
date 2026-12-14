@@ -63,6 +63,8 @@ def _extract_sbn_10y_yield(
                             "observation_period": period,
                             "value": float(val),
                             "source_detail": "OECD SDMX (IDN 10Y Govt Bond Yield)",
+                            "source_url": cfg["source_url"],
+                            "api_endpoint": oecd_url,
                         }
                     )
         except Exception as exc:
@@ -82,6 +84,8 @@ def _extract_sbn_10y_yield(
                                         "observation_period": str(period),
                                         "value": float(val),
                                         "source_detail": "DBnomics OECD MEI (IDN 10Y Yield)",
+                                        "source_url": "https://db.nomics.world/OECD/MEI/IDN.IRLTLT01.ST.M",
+                                        "api_endpoint": dbn_url,
                                     }
                                 )
                 except Exception as exc2:
@@ -139,6 +143,8 @@ def _extract_sbn_10y_yield(
                             "release_date": rel_date,
                             "value": ten_y,
                             "source_detail": "ADB AsianBondsOnline live (IDN 10Y SBN)",
+                            "source_url": "https://asianbondsonline.adb.org/indonesia/data/bondmarket.php?code=LCY_Bond_Yields",
+                            "api_endpoint": adb_url,
                         }
                     )
         except Exception as exc:
@@ -250,6 +256,8 @@ def _extract_apbn_sdds(
                         "release_date": rel_dt,
                         "value": float(val),
                         "source_detail": "Kemenkeu via BI SDDS 09-005 (APBN)",
+                        "source_url": cfg["source_url"],
+                        "api_endpoint": sdds_url,
                     }
                 )
 

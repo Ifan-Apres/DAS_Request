@@ -74,6 +74,8 @@ LONG_COLUMNS: tuple[str, ...] = (
     "frequency",
     "source_agency",
     "source_detail",
+    "source_url",
+    "api_endpoint",
     "ingested_at_utc",
 )
 
@@ -93,7 +95,16 @@ class MacroIndicatorRecord(BaseModel):
     frequency: Literal["monthly", "quarterly", "semiannual"]
     source_agency: str = Field(min_length=2)
     source_detail: str = Field(min_length=2)
+    source_url: str = Field(min_length=8)
+    api_endpoint: str = Field(min_length=8)
     ingested_at_utc: datetime
+
+    @field_validator("source_url", "api_endpoint")
+    @classmethod
+    def _validate_http_url(cls, v: str) -> str:
+        if not (v.startswith("http://") or v.startswith("https://")):
+            raise ValueError(f"Invalid URL '{v}'; must start with http:// or https://")
+        return v
 
     @field_validator("observation_period")
     @classmethod
@@ -316,6 +327,8 @@ def normalize_records(
                 frequency=cfg["frequency"],
                 source_agency=str(cfg["source_agency"]),
                 source_detail=str(row.get("source_detail") or cfg["source_agency"]),
+                source_url=str(row.get("source_url") or cfg["source_url"]),
+                api_endpoint=str(row.get("api_endpoint") or cfg["api_endpoint"]),
                 ingested_at_utc=now_utc,
             )
             validated.append(record.model_dump())

@@ -25,7 +25,8 @@ DAS_Request/
 │   └── processed/
 │       ├── macro_indicators_long.csv      # Canonical Long Time-Series (fact_macro_economic_indicators)
 │       ├── macro_indicators_long.parquet  # PyArrow Parquet equivalent
-│       └── macro_features_wide.csv        # Monthly Wide Matrix + FFill + 3M/6M/YoY deltas
+│       ├── macro_features_wide.csv        # Monthly Wide Matrix + FFill + 3M/6M/YoY deltas + Source URL/API
+│       └── macro_feature_lineage.csv      # Feature-level audit catalog (source_url & api_endpoint per feature)
 ├── scripts/
 │   └── discover_bps_vars.py      # BPS WebAPI v1 discovery & verification tool
 ├── src/
@@ -95,6 +96,8 @@ python main.py --source all --lookback-years 10 --refresh-raw
 | `frequency` | `string` | Native reporting cadence (`monthly`, `quarterly`, `semiannual`) |
 | `source_agency` | `string` | Official source agency (`BPS`, `Bank Indonesia`, `Kemenkeu`) |
 | `source_detail` | `string` | Specific endpoint / SDDS series / publication used |
+| `source_url` | `string` | Official web address of the source dataset/publication |
+| `api_endpoint` | `string` | Direct API/download endpoint used (with `{BPS_API_KEY}` placeholder for BPS) |
 | `ingested_at_utc` | `datetime` | UTC timestamp when the record was normalized |
 
 > **Anti-Leakage Rule (`release_date`)**: Backtesting pipelines MUST filter by `release_date <= scoring_cutoff_date` (not `period_end_date`) to eliminate look-ahead bias from reporting lags (e.g., Q4 GDP released ~36 days after quarter-end, TPT ~65 days after February/August).
@@ -111,8 +114,15 @@ Monthly aligned feature matrix (`YYYY-MM`):
   - `<INDICATOR_CODE>__delta_3m`: 3-month absolute change (`series.diff(3)`).
   - `<INDICATOR_CODE>__delta_6m`: 6-month absolute change (`series.diff(6)`).
   - `<INDICATOR_CODE>__yoy_chg`: 12-month YoY `%` growth for positive stock/flow indicators (`BI_JISDOR_USD_IDR`, `BI_FX_RESERVES_USD`, `BPS_GDP_CONSTANT_IDR`, `BPS_EXPORT_TOTAL_USD`, `BPS_IMPORT_TOTAL_USD`, `KEMENKEU_APBN_REVENUE_IDR`, `KEMENKEU_APBN_EXPENDITURE_IDR`), and 12-month point difference (`series.diff(12)`) for rates, indices, growth rates, and signed balances (`BPS_TRADE_BALANCE_USD`, `KEMENKEU_APBN_BALANCE_IDR`).
+- **Provenance columns per indicator**:
+  - `<INDICATOR_CODE>__source_url`: Source web address for each observation period.
+  - `<INDICATOR_CODE>__api_endpoint`: Exact API/download URL used for each observation period.
 
-### 3. Configured Indicators (`config/indicators.yaml`)
+### 3. `macro_feature_lineage.csv`
+
+Feature-level data lineage table containing 1 row per numeric feature column in `macro_features_wide.csv` (`base`, `delta_3m`, `delta_6m`, `yoy_chg`), documenting `source_agency`, primary `source_url`, primary `api_endpoint`, `observed_source_urls`, `observed_api_endpoints`, period coverage, and non-null count.
+
+### 4. Configured Indicators (`config/indicators.yaml`)
 
 | `indicator_code` | Agency | Category | Frequency | Unit |
 | :--- | :--- | :--- | :--- | :--- |

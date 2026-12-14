@@ -1,7 +1,6 @@
 # Centralized macroeconomic indicator registry for DAS_Request ETL pipeline.
 # Used by BPS, Bank Indonesia, and Kemenkeu extractors, schema normalizer,
-# and wide-format feature builder (Application Risk Scoring, Collection Scoring,
-# and Portfolio Stress Testing).
+# wide-format feature builder, and feature lineage auditor.
 
 indicators:
   # =========================================================================
@@ -15,6 +14,8 @@ indicators:
     frequency: monthly
     source_agency: BPS
     release_lag_days: 2
+    source_url: "https://www.bps.go.id/id/statistics-table"
+    api_endpoint: "https://webapi.bps.go.id/v1/api/list/model/data/domain/0000/var/1/th/{th_id}/key/{BPS_API_KEY}"
     params:
       bps_domain: inflasi
       bps_key: inflasi_mtm_umum
@@ -30,6 +31,8 @@ indicators:
     frequency: monthly
     source_agency: BPS
     release_lag_days: 2
+    source_url: "https://www.bps.go.id/id/statistics-table"
+    api_endpoint: "https://webapi.bps.go.id/v1/api/list/model/data/domain/0000/var/2249/th/{th_id}/key/{BPS_API_KEY}"
     params:
       bps_domain: inflasi
       bps_key: inflasi_yoy_umum
@@ -45,6 +48,8 @@ indicators:
     frequency: monthly
     source_agency: BPS
     release_lag_days: 2
+    source_url: "https://www.bps.go.id/id/statistics-table"
+    api_endpoint: "https://webapi.bps.go.id/v1/api/list/model/data/domain/0000/var/2250/th/{th_id}/key/{BPS_API_KEY}"
     params:
       bps_domain: inflasi
       bps_key: inflasi_pangan_yoy
@@ -60,6 +65,8 @@ indicators:
     frequency: monthly
     source_agency: BPS
     release_lag_days: 2
+    source_url: "https://www.bps.go.id/id/statistics-table"
+    api_endpoint: "https://webapi.bps.go.id/v1/api/list/model/data/domain/0000/var/2223/th/{th_id}/key/{BPS_API_KEY}"
     params:
       bps_domain: inflasi
       bps_key: inflasi_pangan_mtm
@@ -75,6 +82,8 @@ indicators:
     frequency: quarterly
     source_agency: BPS
     release_lag_days: 36
+    source_url: "https://www.bps.go.id/id/statistics-table"
+    api_endpoint: "https://webapi.bps.go.id/v1/api/list/model/data/domain/0000/var/104/th/{th_id}/key/{BPS_API_KEY}"
     params:
       bps_domain: pdb
       bps_key: pdb_pertumbuhan_lapangan_usaha
@@ -90,6 +99,8 @@ indicators:
     frequency: quarterly
     source_agency: BPS
     release_lag_days: 36
+    source_url: "https://www.bps.go.id/id/statistics-table"
+    api_endpoint: "https://webapi.bps.go.id/v1/api/list/model/data/domain/0000/var/104/th/{th_id}/key/{BPS_API_KEY}"
     params:
       bps_domain: pdb
       bps_key: pdb_pertumbuhan_lapangan_usaha
@@ -105,6 +116,8 @@ indicators:
     frequency: quarterly
     source_agency: BPS
     release_lag_days: 36
+    source_url: "https://www.bps.go.id/id/statistics-table"
+    api_endpoint: "https://webapi.bps.go.id/v1/api/list/model/data/domain/0000/var/65/th/{th_id}/key/{BPS_API_KEY}"
     params:
       bps_domain: pdb
       bps_key: pdb_nilai_lapangan_usaha
@@ -120,6 +133,8 @@ indicators:
     frequency: semiannual
     source_agency: BPS
     release_lag_days: 65
+    source_url: "https://www.bps.go.id/id/statistics-table"
+    api_endpoint: "https://webapi.bps.go.id/v1/api/list/model/data/domain/0000/var/543/th/{th_id}/key/{BPS_API_KEY}"
     params:
       bps_domain: tpt
       bps_key: tpt_provinsi
@@ -135,6 +150,8 @@ indicators:
     frequency: monthly
     source_agency: BPS
     release_lag_days: 2
+    source_url: "https://www.bps.go.id/id/statistics-table"
+    api_endpoint: "https://webapi.bps.go.id/v1/api/list/model/data/domain/0000/var/1717/th/{th_id}/key/{BPS_API_KEY}"
     params:
       bps_domain: ntp
       bps_key: ntp_nasional
@@ -150,6 +167,8 @@ indicators:
     frequency: monthly
     source_agency: BPS
     release_lag_days: 15
+    source_url: "https://www.bps.go.id/id/statistics-table"
+    api_endpoint: "https://webapi.bps.go.id/v1/api/list/model/data/domain/0000/var/196/th/{th_id}/key/{BPS_API_KEY}"
     params:
       bps_domain: perdagangan_luar_negeri
       bps_key: ekspor_total
@@ -165,6 +184,8 @@ indicators:
     frequency: monthly
     source_agency: BPS
     release_lag_days: 15
+    source_url: "https://www.bps.go.id/id/statistics-table"
+    api_endpoint: "https://webapi.bps.go.id/v1/api/list/model/data/domain/0000/var/497/th/{th_id}/key/{BPS_API_KEY}"
     params:
       bps_domain: perdagangan_luar_negeri
       bps_key: impor_total
@@ -180,6 +201,8 @@ indicators:
     frequency: monthly
     source_agency: BPS
     release_lag_days: 15
+    source_url: "https://www.bps.go.id/id/statistics-table"
+    api_endpoint: "https://webapi.bps.go.id/v1/api/list/model/data/domain/0000/var/498/th/{th_id}/key/{BPS_API_KEY}"
     params:
       bps_domain: perdagangan_luar_negeri
       bps_key: neraca_perdagangan
@@ -198,6 +221,8 @@ indicators:
     frequency: monthly
     source_agency: "Bank Indonesia"
     release_lag_days: 0
+    source_url: "https://www.bi.go.id/id/statistik/indikator/bi-rate.aspx"
+    api_endpoint: "https://www.bi.go.id/id/statistik/sdds/default.aspx?id_file=14-010"
     params:
       sdds_url: "https://www.bi.go.id/id/statistik/sdds/default.aspx?id_file=14-010"
       web_url: "https://www.bi.go.id/id/statistik/indikator/bi-rate.aspx"
@@ -210,6 +235,8 @@ indicators:
     frequency: monthly
     source_agency: "Bank Indonesia"
     release_lag_days: 0
+    source_url: "https://www.bi.go.id/id/statistik/informasi-kurs/jisdor/default.aspx"
+    api_endpoint: "https://www.bi.go.id/id/statistik/sdds/default.aspx?id_file=24-010"
     params:
       sdds_url: "https://www.bi.go.id/id/statistik/sdds/default.aspx?id_file=24-010"
       web_url: "https://www.bi.go.id/id/statistik/informasi-kurs/jisdor/default.aspx"
@@ -222,6 +249,8 @@ indicators:
     frequency: monthly
     source_agency: "Bank Indonesia"
     release_lag_days: 7
+    source_url: "https://www.bi.go.id/id/statistik/indikator/cadangan-devisa.aspx"
+    api_endpoint: "https://www.bi.go.id/id/statistik/sdds/default.aspx?id_file=19-010"
     params:
       sdds_url: "https://www.bi.go.id/id/statistik/sdds/default.aspx?id_file=19-010"
       web_url: "https://www.bi.go.id/id/statistik/indikator/cadangan-devisa.aspx"
@@ -234,6 +263,8 @@ indicators:
     frequency: monthly
     source_agency: "Bank Indonesia"
     release_lag_days: 10
+    source_url: "https://www.bi.go.id/id/publikasi/laporan/default.aspx?kategori=Survei%20Konsumen"
+    api_endpoint: "https://www.bi.go.id/id/publikasi/ruang-media/news-release/default.aspx"
     params:
       web_url: "https://www.bi.go.id/id/publikasi/laporan/default.aspx?kategori=Survei%20Konsumen"
       fallback_oecd_url: "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_CSBAR,4.0/IDN.M.CCICP......?startPeriod=2016-01&format=csvfilewithlabels"
@@ -246,6 +277,8 @@ indicators:
     frequency: quarterly
     source_agency: "Bank Indonesia"
     release_lag_days: 15
+    source_url: "https://www.bi.go.id/id/publikasi/laporan/default.aspx?kategori=Prompt%20Manufacturing%20Index"
+    api_endpoint: "https://www.bi.go.id/id/publikasi/laporan/Documents/PMI-Triwulan-III-2026.pdf"
     params:
       web_url: "https://www.bi.go.id/id/publikasi/laporan/default.aspx?kategori=Prompt%20Manufacturing%20Index"
 
@@ -260,6 +293,8 @@ indicators:
     frequency: monthly
     source_agency: Kemenkeu
     release_lag_days: 1
+    source_url: "https://djppr.kemenkeu.go.id/"
+    api_endpoint: "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_FINMARK,4.0/IDN.M.IRLT.PA.....?startPeriod=2016-01&format=csvfilewithlabels"
     params:
       oecd_url: "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_FINMARK,4.0/IDN.M.IRLT.PA.....?startPeriod=2016-01&format=csvfilewithlabels"
       adb_url: "https://asianbondsonline.adb.org/charts/government_bond_yields.php?economies=ID"
@@ -273,6 +308,8 @@ indicators:
     frequency: monthly
     source_agency: Kemenkeu
     release_lag_days: 25
+    source_url: "https://www.bi.go.id/id/statistik/sdds/default.aspx"
+    api_endpoint: "https://www.bi.go.id/id/statistik/sdds/default.aspx?id_file=09-005"
     params:
       sdds_url: "https://www.bi.go.id/id/statistik/sdds/default.aspx?id_file=09-005"
       column: "Revenue"
@@ -285,6 +322,8 @@ indicators:
     frequency: monthly
     source_agency: Kemenkeu
     release_lag_days: 25
+    source_url: "https://www.bi.go.id/id/statistik/sdds/default.aspx"
+    api_endpoint: "https://www.bi.go.id/id/statistik/sdds/default.aspx?id_file=09-005"
     params:
       sdds_url: "https://www.bi.go.id/id/statistik/sdds/default.aspx?id_file=09-005"
       column: "Expenditure"
@@ -297,6 +336,8 @@ indicators:
     frequency: monthly
     source_agency: Kemenkeu
     release_lag_days: 25
+    source_url: "https://www.bi.go.id/id/statistik/sdds/default.aspx"
+    api_endpoint: "https://www.bi.go.id/id/statistik/sdds/default.aspx?id_file=09-005"
     params:
       sdds_url: "https://www.bi.go.id/id/statistik/sdds/default.aspx?id_file=09-005"
       column: "Balance"

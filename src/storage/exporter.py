@@ -1,9 +1,8 @@
-"""Idempotent atomic exporter for processed Long and Wide macroeconomic datasets."""
+"""Idempotent atomic exporter for processed Long, Wide, and Lineage datasets."""
 
 from __future__ import annotations
 
 import logging
-import re
 from pathlib import Path
 
 import numpy as np
@@ -23,6 +22,13 @@ def _validate_long_df(long_df: pd.DataFrame) -> None:
     if long_df.duplicated(subset=["indicator_code", "observation_period"]).any():
         raise ValueError("long_df contains duplicate (indicator_code, observation_period) rows.")
 
+    for url_col in ("source_url", "api_endpoint"):
+        if url_col not in long_df.columns or long_df[url_col].isna().any():
+            raise ValueError(f"long_df contains missing values in '{url_col}'.")
+        bad_urls = long_df[~long_df[url_col].astype(str).str.startswith(("http://", "https://"))]
+        if not bad_urls.empty:
+            raise ValueError(f"Invalid URL(s) in '{url_col}': {bad_urls[url_col].head(3).tolist()}")
+
     periods = long_df["observation_period"].astype(str)
     bad_periods = periods[~periods.str.match(r"^\d{4}-(0[1-9]|1[0-2]|Q[1-4])$")]
     if not bad_periods.empty:
@@ -37,7 +43,14 @@ def _validate_long_df(long_df: pd.DataFrame) -> None:
 def _atomic_write_csv(df: pd.DataFrame, target: Path) -> None:
     tmp = target.with_suffix(target.suffix + ".tmp")
     df.to_csv(tmp, index=False, encoding="utf-8")
-    tmp.replace(target)
+    try:
+        tmp.replace(target)
+    except PermissionError as exc:
+        tmp.unlink(missing_ok=True)
+        raise PermissionError(
+            f"Cannot overwrite '{target}' because it is locked by another program "
+            f"(e.g., Microsoft Excel). Close the file and re-run."
+        ) from exc
 
 
 def _atomic_write_parquet(df: pd.DataFrame, target: Path) -> None:
@@ -53,33 +66,41 @@ def _atomic_write_parquet(df: pd.DataFrame, target: Path) -> None:
 def export_datasets(
     long_df: pd.DataFrame,
     wide_df: pd.DataFrame,
+    lineage_df: pd.DataFrame,
     output_dir: Path,
 ) -> dict[str, Path]:
-    """Validate and atomically write Long (CSV + Parquet) and Wide (CSV) datasets."""
+    """Validate and atomically write Long (CSV + Parquet), Wide (CSV), and Lineage (CSV) datasets."""
     _validate_long_df(long_df)
     if wide_df.empty:
         raise ValueError("Cannot export empty wide_df.")
+    if lineage_df.empty:
+        raise ValueError("Cannot export empty lineage_df.")
 
     output_dir.mkdir(parents=True, exist_ok=True)
     long_csv = output_dir / "macro_indicators_long.csv"
     long_parquet = output_dir / "macro_indicators_long.parquet"
     wide_csv = output_dir / "macro_features_wide.csv"
+    lineage_csv = output_dir / "macro_feature_lineage.csv"
 
     _atomic_write_csv(long_df, long_csv)
     _atomic_write_parquet(long_df, long_parquet)
     _atomic_write_csv(wide_df, wide_csv)
+    _atomic_write_csv(lineage_df, lineage_csv)
 
     logger.info(
-        "Exported datasets -> %s (%d rows), %s, %s (%d rows x %d cols)",
+        "Exported datasets -> %s (%d rows), %s, %s (%d rows x %d cols), %s (%d features)",
         long_csv.name,
         len(long_df),
         long_parquet.name,
         wide_csv.name,
         len(wide_df),
         len(wide_df.columns),
+        lineage_csv.name,
+        len(lineage_df),
     )
     return {
         "long_csv": long_csv,
         "long_parquet": long_parquet,
         "wide_csv": wide_csv,
+        "lineage_csv": lineage_csv,
     }

@@ -177,6 +177,11 @@ def extract_bps_indicators(
                         "release_date": rel_dt,
                         "value": val,
                         "source_detail": f"BPS WebAPI var_id={var_id}",
+                        "source_url": cfg["source_url"],
+                        "api_endpoint": (
+                            f"https://webapi.bps.go.id/v1/api/list/model/data/"
+                            f"domain/0000/var/{var_id}/th/{th_id}/key/{{BPS_API_KEY}}"
+                        ),
                     }
                 )
                 ind_count += 1
