@@ -1,0 +1,302 @@
+# Centralized macroeconomic indicator registry for DAS_Request ETL pipeline.
+# Used by BPS, Bank Indonesia, and Kemenkeu extractors, schema normalizer,
+# and wide-format feature builder (Application Risk Scoring, Collection Scoring,
+# and Portfolio Stress Testing).
+
+indicators:
+  # =========================================================================
+  # 1. BPS (Badan Pusat Statistik) — linked to config/bps_indicators.json
+  # =========================================================================
+  - indicator_code: BPS_INFLATION_MTM
+    indicator_name: "Inflasi Bulanan Umum (Month-to-Month)"
+    category: inflation
+    unit: "% (MtM)"
+    measure_type: mtm_pct
+    frequency: monthly
+    source_agency: BPS
+    release_lag_days: 2
+    params:
+      bps_domain: inflasi
+      bps_key: inflasi_mtm_umum
+      var_id: 1
+      vervar_id: 9999
+      turvar_id: "0"
+
+  - indicator_code: BPS_INFLATION_YOY
+    indicator_name: "Inflasi Tahunan Umum (Year-on-Year)"
+    category: inflation
+    unit: "% (YoY)"
+    measure_type: yoy_pct
+    frequency: monthly
+    source_agency: BPS
+    release_lag_days: 2
+    params:
+      bps_domain: inflasi
+      bps_key: inflasi_yoy_umum
+      var_id: 2249
+      vervar_id: 151
+      turvar_id: "0"
+
+  - indicator_code: BPS_INFLATION_FOOD_YOY
+    indicator_name: "Inflasi Pangan Kelompok 01 Makanan, Minuman & Tembakau (YoY)"
+    category: inflation_food
+    unit: "% (YoY)"
+    measure_type: yoy_pct
+    frequency: monthly
+    source_agency: BPS
+    release_lag_days: 2
+    params:
+      bps_domain: inflasi
+      bps_key: inflasi_pangan_yoy
+      var_id: 2250
+      vervar_id: 151
+      turvar_id: "1551"
+
+  - indicator_code: BPS_INFLATION_FOOD_MTM
+    indicator_name: "Inflasi Pangan Kelompok 01 Makanan, Minuman & Tembakau (MtM)"
+    category: inflation_food
+    unit: "% (MtM)"
+    measure_type: mtm_pct
+    frequency: monthly
+    source_agency: BPS
+    release_lag_days: 2
+    params:
+      bps_domain: inflasi
+      bps_key: inflasi_pangan_mtm
+      var_id: 2223
+      vervar_id: 151
+      turvar_id: "1551"
+
+  - indicator_code: BPS_GDP_GROWTH_YOY
+    indicator_name: "Laju Pertumbuhan PDB Seri 2010 (Year-on-Year)"
+    category: economic_growth
+    unit: "% (YoY)"
+    measure_type: yoy_pct
+    frequency: quarterly
+    source_agency: BPS
+    release_lag_days: 36
+    params:
+      bps_domain: pdb
+      bps_key: pdb_pertumbuhan_lapangan_usaha
+      var_id: 104
+      vervar_id: 99003
+      turvar_id: "5"
+
+  - indicator_code: BPS_GDP_GROWTH_QOQ
+    indicator_name: "Laju Pertumbuhan PDB Seri 2010 (Quarter-to-Quarter)"
+    category: economic_growth
+    unit: "% (QoQ)"
+    measure_type: qoq_pct
+    frequency: quarterly
+    source_agency: BPS
+    release_lag_days: 36
+    params:
+      bps_domain: pdb
+      bps_key: pdb_pertumbuhan_lapangan_usaha
+      var_id: 104
+      vervar_id: 99003
+      turvar_id: "4"
+
+  - indicator_code: BPS_GDP_CONSTANT_IDR
+    indicator_name: "PDB Atas Dasar Harga Konstan 2010"
+    category: economic_output
+    unit: "Milyar Rupiah"
+    measure_type: level
+    frequency: quarterly
+    source_agency: BPS
+    release_lag_days: 36
+    params:
+      bps_domain: pdb
+      bps_key: pdb_nilai_lapangan_usaha
+      var_id: 65
+      vervar_id: 99003
+      turvar_id: "237"
+
+  - indicator_code: BPS_UNEMPLOYMENT_TPT
+    indicator_name: "Tingkat Pengangguran Terbuka (TPT) Nasional"
+    category: labor_market
+    unit: "%"
+    measure_type: rate_pct
+    frequency: semiannual
+    source_agency: BPS
+    release_lag_days: 65
+    params:
+      bps_domain: tpt
+      bps_key: tpt_provinsi
+      var_id: 543
+      vervar_id: 9999
+      turvar_id: "0"
+
+  - indicator_code: BPS_NTP_INDEX
+    indicator_name: "Nilai Tukar Petani (NTP) Nasional (2018=100)"
+    category: purchasing_power_rural
+    unit: "Index (2018=100)"
+    measure_type: index
+    frequency: monthly
+    source_agency: BPS
+    release_lag_days: 2
+    params:
+      bps_domain: ntp
+      bps_key: ntp_nasional
+      var_id: 1717
+      vervar_id: 22
+      turvar_id: "1390"
+
+  - indicator_code: BPS_EXPORT_TOTAL_USD
+    indicator_name: "Nilai Ekspor Total Indonesia"
+    category: external_trade
+    unit: "Juta US$"
+    measure_type: flow
+    frequency: monthly
+    source_agency: BPS
+    release_lag_days: 15
+    params:
+      bps_domain: perdagangan_luar_negeri
+      bps_key: ekspor_total
+      var_id: 196
+      vervar_id: 9999
+      turvar_id: "0"
+
+  - indicator_code: BPS_IMPORT_TOTAL_USD
+    indicator_name: "Nilai Impor Total Indonesia"
+    category: external_trade
+    unit: "Juta US$"
+    measure_type: flow
+    frequency: monthly
+    source_agency: BPS
+    release_lag_days: 15
+    params:
+      bps_domain: perdagangan_luar_negeri
+      bps_key: impor_total
+      var_id: 497
+      vervar_id: 9999
+      turvar_id: "0"
+
+  - indicator_code: BPS_TRADE_BALANCE_USD
+    indicator_name: "Nilai Neraca Perdagangan Indonesia"
+    category: external_trade
+    unit: "Juta US$"
+    measure_type: flow
+    frequency: monthly
+    source_agency: BPS
+    release_lag_days: 15
+    params:
+      bps_domain: perdagangan_luar_negeri
+      bps_key: neraca_perdagangan
+      var_id: 498
+      vervar_id: 9999
+      turvar_id: "0"
+
+  # =========================================================================
+  # 2. Bank Indonesia (BI) — SDDS Excel, BI Indicator Tables, & Reports
+  # =========================================================================
+  - indicator_code: BI_RATE
+    indicator_name: "BI-Rate / BI 7-Day Reverse Repo Rate"
+    category: monetary_policy
+    unit: "% p.a."
+    measure_type: rate_pct
+    frequency: monthly
+    source_agency: "Bank Indonesia"
+    release_lag_days: 0
+    params:
+      sdds_url: "https://www.bi.go.id/id/statistik/sdds/default.aspx?id_file=14-010"
+      web_url: "https://www.bi.go.id/id/statistik/indikator/bi-rate.aspx"
+
+  - indicator_code: BI_JISDOR_USD_IDR
+    indicator_name: "Kurs Referensi JISDOR / USD-IDR Spot (Akhir Bulan)"
+    category: exchange_rate
+    unit: "IDR/USD"
+    measure_type: level
+    frequency: monthly
+    source_agency: "Bank Indonesia"
+    release_lag_days: 0
+    params:
+      sdds_url: "https://www.bi.go.id/id/statistik/sdds/default.aspx?id_file=24-010"
+      web_url: "https://www.bi.go.id/id/statistik/informasi-kurs/jisdor/default.aspx"
+
+  - indicator_code: BI_FX_RESERVES_USD
+    indicator_name: "Posisi Cadangan Devisa (Official Reserve Assets)"
+    category: external_sector
+    unit: "Juta US$"
+    measure_type: level
+    frequency: monthly
+    source_agency: "Bank Indonesia"
+    release_lag_days: 7
+    params:
+      sdds_url: "https://www.bi.go.id/id/statistik/sdds/default.aspx?id_file=19-010"
+      web_url: "https://www.bi.go.id/id/statistik/indikator/cadangan-devisa.aspx"
+
+  - indicator_code: BI_CONSUMER_CONFIDENCE_IKK
+    indicator_name: "Indeks Keyakinan Konsumen (IKK)"
+    category: sentiment
+    unit: "Index"
+    measure_type: index
+    frequency: monthly
+    source_agency: "Bank Indonesia"
+    release_lag_days: 10
+    params:
+      web_url: "https://www.bi.go.id/id/publikasi/laporan/default.aspx?kategori=Survei%20Konsumen"
+      fallback_oecd_url: "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_CSBAR,4.0/IDN.M.CCICP......?startPeriod=2016-01&format=csvfilewithlabels"
+
+  - indicator_code: BI_PMI_MANUFACTURING
+    indicator_name: "Prompt Manufacturing Index Bank Indonesia (PMI-BI)"
+    category: manufacturing
+    unit: "Index (%)"
+    measure_type: index
+    frequency: quarterly
+    source_agency: "Bank Indonesia"
+    release_lag_days: 15
+    params:
+      web_url: "https://www.bi.go.id/id/publikasi/laporan/default.aspx?kategori=Prompt%20Manufacturing%20Index"
+
+  # =========================================================================
+  # 3. Kemenkeu (Kementerian Keuangan) — SBN 10Y Yield & Realisasi APBN
+  # =========================================================================
+  - indicator_code: KEMENKEU_SBN_10Y_YIELD
+    indicator_name: "Yield SBN 10 Tahun (Indonesia 10Y Government Bond Yield)"
+    category: sovereign_yield
+    unit: "% p.a."
+    measure_type: rate_pct
+    frequency: monthly
+    source_agency: Kemenkeu
+    release_lag_days: 1
+    params:
+      oecd_url: "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_FINMARK,4.0/IDN.M.IRLT.PA.....?startPeriod=2016-01&format=csvfilewithlabels"
+      adb_url: "https://asianbondsonline.adb.org/charts/government_bond_yields.php?economies=ID"
+      dbnomics_url: "https://api.db.nomics.world/v22/series/OECD/MEI/IDN.IRLTLT01.ST.M?observations=1"
+
+  - indicator_code: KEMENKEU_APBN_REVENUE_IDR
+    indicator_name: "Realisasi Pendapatan Negara (APBN Bulanan)"
+    category: fiscal_apbn
+    unit: "Milyar Rupiah"
+    measure_type: flow
+    frequency: monthly
+    source_agency: Kemenkeu
+    release_lag_days: 25
+    params:
+      sdds_url: "https://www.bi.go.id/id/statistik/sdds/default.aspx?id_file=09-005"
+      column: "Revenue"
+
+  - indicator_code: KEMENKEU_APBN_EXPENDITURE_IDR
+    indicator_name: "Realisasi Belanja Negara (APBN Bulanan)"
+    category: fiscal_apbn
+    unit: "Milyar Rupiah"
+    measure_type: flow
+    frequency: monthly
+    source_agency: Kemenkeu
+    release_lag_days: 25
+    params:
+      sdds_url: "https://www.bi.go.id/id/statistik/sdds/default.aspx?id_file=09-005"
+      column: "Expenditure"
+
+  - indicator_code: KEMENKEU_APBN_BALANCE_IDR
+    indicator_name: "Surplus / Defisit Anggaran Pemerintah Pusat (APBN Bulanan)"
+    category: fiscal_apbn
+    unit: "Milyar Rupiah"
+    measure_type: flow
+    frequency: monthly
+    source_agency: Kemenkeu
+    release_lag_days: 25
+    params:
+      sdds_url: "https://www.bi.go.id/id/statistik/sdds/default.aspx?id_file=09-005"
+      column: "Balance"

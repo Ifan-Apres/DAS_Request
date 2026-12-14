@@ -1,0 +1,36 @@
+# Secrets & environment variables
+.env
+.env.*
+*.env
+!.env.example
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Binary / large database & model artifacts
+*.db
+*.sqlite
+*.sqlite3
+*.duckdb
+*.pkl
+*.joblib
+*.h5
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# Explicitly allow structured data outputs
+!data/
+!data/raw/
+!data/raw/**
+!data/processed/
+!data/processed/*.csv
+!data/processed/*.parquet

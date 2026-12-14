@@ -1,1 +1,139 @@
-# DAS_Request
+# DAS_Request — Indonesian Macroeconomic Data Engineering & ETL Pipeline
+
+Modular Python ETL pipeline extracting, validating, normalizing, and engineering Indonesian macroeconomic time-series indicators from **BPS (Badan Pusat Statistik)**, **Bank Indonesia (BI)**, and **Kementerian Keuangan (Kemenkeu)** for credit risk modeling (**Application Risk Scoring**, **Collection Scoring**, and **Portfolio Stress Testing**).
+
+---
+
+## Why — Commercial & Quantitative Value
+
+Macroeconomic shifts directly drive retail/corporate Probability of Default (PD), Loss Given Default (LGD), and Cure Rates:
+- **Application Risk Scoring**: Captures macro cycle entry conditions (inflation pressure, policy rate tightening, consumer confidence, rural purchasing power via NTP) to calibrate through-the-cycle vs. point-in-time underwriting cutoffs.
+- **Collection Scoring**: Monitors borrower cash-flow stress triggers (food inflation shocks, IDR depreciation, unemployment/TPT trends, manufacturing PMI contraction) for early delinquency prioritization.
+- **Portfolio Stress Testing**: Provides clean, lag-aligned, point-in-time monthly/quarterly macroeconomic matrices (`release_date >= period_end_date`) preventing backtesting data leakage.
+
+---
+
+## Repository Structure
+
+```text
+DAS_Request/
+├── config/
+│   ├── bps_indicators.json       # Verified BPS WebAPI var_id, vervar_id, turvar_id, th_codes
+│   └── indicators.yaml           # Centralized indicator metadata registry (21 indicators)
+├── data/
+│   ├── raw/                      # Cached raw API/Excel/HTML payloads (by agency)
+│   └── processed/
+│       ├── macro_indicators_long.csv      # Canonical Long Time-Series (fact_macro_economic_indicators)
+│       ├── macro_indicators_long.parquet  # PyArrow Parquet equivalent
+│       └── macro_features_wide.csv        # Monthly Wide Matrix + FFill + 3M/6M/YoY deltas
+├── scripts/
+│   └── discover_bps_vars.py      # BPS WebAPI v1 discovery & verification tool
+├── src/
+│   ├── extractors/
+│   │   ├── http_utils.py         # Browser session, polite throttling, 429/5xx exponential backoff
+│   │   ├── bps_extractor.py      # BPS WebAPI v1 extractor
+│   │   ├── bi_extractor.py       # Bank Indonesia SDDS Excel, web tables & report PDF extractor
+│   │   └── kemenkeu_extractor.py # Kemenkeu APBN (SDDS) & SBN 10Y Yield extractor
+│   ├── transformers/
+│   │   ├── normalizer.py         # Indonesian formatting parser, Pydantic v2 validation, anti-leakage
+│   │   └── feature_builder.py    # Wide pivot, quarterly/semiannual ffill, delta_3m/6m & YoY features
+│   └── storage/
+│       └── exporter.py           # Atomic idempotent CSV + Parquet writer with integrity assertions
+├── main.py                       # CLI orchestrator (--source, --lookback-years, --refresh-raw)
+├── requirements.txt
+├── .env.example
+└── AlphaTech.antigravityrules
+```
+
+---
+
+## Setup & Usage
+
+### 1. Environment Setup
+```bash
+pip install -r requirements.txt
+cp .env.example .env
+# Edit .env and set your BPS_API_KEY
+```
+
+### 2. Optional: Re-run BPS Variable Discovery
+```bash
+python scripts/discover_bps_vars.py
+```
+
+### 3. Run ETL Pipeline
+```bash
+# Run all agencies for the past 10 years (default)
+python main.py --source all --lookback-years 10
+
+# Run a single agency (merges cleanly into processed datasets if others exist)
+python main.py --source bps --lookback-years 5
+python main.py --source bi --lookback-years 10
+python main.py --source kemenkeu --lookback-years 10
+
+# Bypass data/raw/ cache and re-fetch live sources
+python main.py --source all --lookback-years 10 --refresh-raw
+```
+
+---
+
+## Data Dictionary
+
+### 1. `fact_macro_economic_indicators` (`macro_indicators_long.csv` / `.parquet`)
+
+| Column | Type | Description |
+| :--- | :--- | :--- |
+| `indicator_code` | `string` | Unique standardized indicator identifier (see indicator table below) |
+| `indicator_name` | `string` | Human-readable indicator title |
+| `category` | `string` | Macro risk domain (`inflation`, `economic_growth`, `monetary_policy`, `fiscal_apbn`, etc.) |
+| `observation_period` | `string` | Reference period (`YYYY-MM` for monthly/semiannual, `YYYY-QX` for quarterly) |
+| `period_end_date` | `date` | Calendar end date of the observation period (`YYYY-MM-DD`) |
+| `release_date` | `date` | Earliest date the observation became publicly available (`>= period_end_date`) |
+| `value` | `float64` | Cleaned numeric value (Indonesian separators & `%`/currency symbols normalized) |
+| `unit` | `string` | Measurement unit (`% (YoY)`, `IDR/USD`, `Juta US$`, `Milyar Rupiah`, `Index`, etc.) |
+| `measure_type` | `string` | Semantic type (`rate_pct`, `yoy_pct`, `mtm_pct`, `qoq_pct`, `index`, `level`, `flow`) |
+| `frequency` | `string` | Native reporting cadence (`monthly`, `quarterly`, `semiannual`) |
+| `source_agency` | `string` | Official source agency (`BPS`, `Bank Indonesia`, `Kemenkeu`) |
+| `source_detail` | `string` | Specific endpoint / SDDS series / publication used |
+| `ingested_at_utc` | `datetime` | UTC timestamp when the record was normalized |
+
+> **Anti-Leakage Rule (`release_date`)**: Backtesting pipelines MUST filter by `release_date <= scoring_cutoff_date` (not `period_end_date`) to eliminate look-ahead bias from reporting lags (e.g., Q4 GDP released ~36 days after quarter-end, TPT ~65 days after February/August).
+
+### 2. `macro_features_wide.csv`
+
+Monthly aligned feature matrix (`YYYY-MM`):
+- **Metadata columns**: `observation_period`, `period_end_date`, `as_of_max_release_date`
+- **Base level columns (`<INDICATOR_CODE>`)**:
+  - Monthly indicators remain on native monthly timestamps.
+  - Quarterly indicators (`BPS_GDP_*`, `BI_PMI_MANUFACTURING`) are forward-filled up to 3 months (`limit=3`).
+  - Semiannual indicators (`BPS_UNEMPLOYMENT_TPT`) are forward-filled up to 6 months (`limit=6`).
+- **Derived feature columns per indicator**:
+  - `<INDICATOR_CODE>__delta_3m`: 3-month absolute change (`series.diff(3)`).
+  - `<INDICATOR_CODE>__delta_6m`: 6-month absolute change (`series.diff(6)`).
+  - `<INDICATOR_CODE>__yoy_chg`: 12-month YoY `%` growth for positive stock/flow indicators (`BI_JISDOR_USD_IDR`, `BI_FX_RESERVES_USD`, `BPS_GDP_CONSTANT_IDR`, `BPS_EXPORT_TOTAL_USD`, `BPS_IMPORT_TOTAL_USD`, `KEMENKEU_APBN_REVENUE_IDR`, `KEMENKEU_APBN_EXPENDITURE_IDR`), and 12-month point difference (`series.diff(12)`) for rates, indices, growth rates, and signed balances (`BPS_TRADE_BALANCE_USD`, `KEMENKEU_APBN_BALANCE_IDR`).
+
+### 3. Configured Indicators (`config/indicators.yaml`)
+
+| `indicator_code` | Agency | Category | Frequency | Unit |
+| :--- | :--- | :--- | :--- | :--- |
+| `BPS_INFLATION_MTM` | BPS | `inflation` | `monthly` | `% (MtM)` |
+| `BPS_INFLATION_YOY` | BPS | `inflation` | `monthly` | `% (YoY)` |
+| `BPS_INFLATION_FOOD_YOY` | BPS | `inflation_food` | `monthly` | `% (YoY)` |
+| `BPS_INFLATION_FOOD_MTM` | BPS | `inflation_food` | `monthly` | `% (MtM)` |
+| `BPS_GDP_GROWTH_YOY` | BPS | `economic_growth` | `quarterly` | `% (YoY)` |
+| `BPS_GDP_GROWTH_QOQ` | BPS | `economic_growth` | `quarterly` | `% (QoQ)` |
+| `BPS_GDP_CONSTANT_IDR` | BPS | `economic_output` | `quarterly` | `Milyar Rupiah` |
+| `BPS_UNEMPLOYMENT_TPT` | BPS | `labor_market` | `semiannual` | `%` |
+| `BPS_NTP_INDEX` | BPS | `purchasing_power_rural` | `monthly` | `Index (2018=100)` |
+| `BPS_EXPORT_TOTAL_USD` | BPS | `external_trade` | `monthly` | `Juta US$` |
+| `BPS_IMPORT_TOTAL_USD` | BPS | `external_trade` | `monthly` | `Juta US$` |
+| `BPS_TRADE_BALANCE_USD` | BPS | `external_trade` | `monthly` | `Juta US$` |
+| `BI_RATE` | Bank Indonesia | `monetary_policy` | `monthly` | `% p.a.` |
+| `BI_JISDOR_USD_IDR` | Bank Indonesia | `exchange_rate` | `monthly` | `IDR/USD` |
+| `BI_FX_RESERVES_USD` | Bank Indonesia | `external_sector` | `monthly` | `Juta US$` |
+| `BI_CONSUMER_CONFIDENCE_IKK` | Bank Indonesia | `sentiment` | `monthly` | `Index` |
+| `BI_PMI_MANUFACTURING` | Bank Indonesia | `manufacturing` | `quarterly` | `Index (%)` |
+| `KEMENKEU_SBN_10Y_YIELD` | Kemenkeu | `sovereign_yield` | `monthly` | `% p.a.` |
+| `KEMENKEU_APBN_REVENUE_IDR` | Kemenkeu | `fiscal_apbn` | `monthly` | `Milyar Rupiah` |
+| `KEMENKEU_APBN_EXPENDITURE_IDR` | Kemenkeu | `fiscal_apbn` | `monthly` | `Milyar Rupiah` |
+| `KEMENKEU_APBN_BALANCE_IDR` | Kemenkeu | `fiscal_apbn` | `monthly` | `Milyar Rupiah` |

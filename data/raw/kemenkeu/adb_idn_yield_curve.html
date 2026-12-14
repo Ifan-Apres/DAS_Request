@@ -1,0 +1,200 @@
+<html><head>
+<title></title>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+<script type="text/javascript" src="../js/highcharts/highcharts.js"></script>
+<script type="text/javascript" src="../js/highcharts/exporting.js"></script>
+<script type="text/javascript" src="../js/highcharts/modules/no-data-to-display.js"></script>
+<script type="text/javascript" src="../vendor/jquery/jquery.min.js"></script>
+<script type="text/javascript" src="../vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script>
+var chart;
+
+function exportChartPNG(){
+  chart.exportChart({
+    type: 'image/png',
+    filename: 'government_bond_yields.png'
+  },{
+    chart: {
+      events: {
+          load: function () {
+              var currentdate = new Date(); 
+              var datetime = currentdate.getDate() + "/"
+                              + (currentdate.getMonth()+1)  + "/" 
+                              + currentdate.getFullYear() + " @ "  
+                              + currentdate.getHours() + ":"  
+                              + currentdate.getMinutes() + ":" 
+                              + currentdate.getSeconds();
+
+              var chart_notes = "<p><b>Source:</b> <i>AsianBondsOnline</i><br><b>Download:</b> "+datetime+"</p><br>";
+              chart_notes += "<p><b>DISCLAIMER:</b><br>The ADB provides no warranty or undertaking of any kind in respect to the information and materials found on, or linked to, AsianBondsOnline. The ADB accepts no responsibility for the accuracy of the material posted or linked to the publication, or the information contained therein, or for any consequences arising from its use and does not invite or accept reliance being placed on any materials or information so provided. Views expressed in articles marked with AsianBondsOnline are those of the authors, and not ADB. This disclaimer does not derogate from, and is in addition to, the general terms and conditions regarding the use of the AsianBondsOnline Web Site, which also apply.</p>";
+              
+              var label = this.renderer.label(chart_notes)
+              .css({
+                  width: '834px',
+                  fontSize: '9px'
+              })
+              .add();
+              
+              label.align(Highcharts.extend(label.getBBox(), {
+                  align: 'left',
+                  x: 60, // offset
+                  verticalAlign: 'bottom',
+                  y: 0 // offset
+              }), null, 'spacingBox');
+              
+          }
+      }
+    }
+  });        
+}
+
+function doOnLoad() {
+  Highcharts.setOptions({
+      colors: ['#058DC7', '#50B432', '#ED561B', '#DDDF00', '#24CBE5', '#64E572', '#FF9655', '#FFF263', '#6AF9C4']
+  });
+
+  chart = Highcharts.chart('container', {
+
+      chart: {
+          type: '',
+          zoomType: 'x'
+      },
+
+      exporting: {
+        enabled: false,
+        sourceWidth: 1024,
+        sourceHeight: 512,
+        chartOptions: {
+          title: {
+            text: 'LCY Government Bond Yield Movements (ID)'
+          },
+          plotOptions: {
+            series: {
+              dataLabels: {
+                enabled: false
+              }
+            }
+          },
+          legend: {
+            align: 'center',
+            verticalAlign: 'bottom',
+            y: -75,
+            symbolRadius: 0
+          }
+        }
+      },
+
+      legend: {
+        enabled: true,
+        symbolRadius: 0
+      },
+
+      title: {
+          text: 'LCY Government Bond Yield Movements (ID)',
+          margin: 40,
+          style: {
+              fontWeight: 'bold',
+              fontSize: '1.25em'
+          }
+      },
+
+      subtitle: {
+          text: 'Closing of 10-Dec-26'
+      },
+
+      plotOptions: {
+        column: {
+          pointPadding: 0,
+          borderWidth: 1
+        },
+        series: {
+          groupPadding: 0.1,
+          marker: {
+            enabled: true
+          }
+        }
+      },
+
+      lang: {
+        noData: "Sorry, no data to display. Please check your selections."
+      },
+
+      noData: {
+          style: {
+              fontWeight: 'bold',
+              fontSize: '20px',
+              color: '#707070'
+          }
+      },
+
+      xAxis: {
+          //categories: tenors,
+          tickInterval: 1,
+          title: {
+            text: 'Time to Maturity (Years)'
+          }
+      },
+
+      yAxis: {
+        lineWidth: 1,
+        tickLength: 5,
+        tickWidth: 1,
+        tickPosition: 'outside',
+        labels: {
+          formatter: function () {
+              var y = this.value;
+              return y.toString().replace(/,/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+          }
+        },
+        allowDecimals: true,
+        //min: 0,
+        title: {
+            text: 'Yields (%)'
+        }
+      },
+
+      tooltip: {
+        enabled: false
+      },
+
+      series: [
+{
+name: '10-Dec-26',
+marker: { radius: 5},
+data: [[1,7.1487],[2,7.3808],[3,7.5847],[4,7.7495],[5,7.8652],[7,7.9777],[8,8.0005],[9,8.0089],[10,8.0081],[15,7.9767],[20,7.9679],[30,7.9021]]
+},
+{
+name: 'Previous Week',
+marker: { radius: 5},
+data: [[1,6.9031],[2,7.1707],[3,7.3968],[4,7.5762],[5,7.7032],[7,7.8354],[8,7.867],[9,7.8826],[10,7.8868],[15,7.8384],[20,7.8126],[30,7.7746]]
+},
+{
+name: 'End of Nov',
+marker: { radius: 5},
+data: [[1,6.8274],[2,7.0742],[3,7.2865],[4,7.4572],[5,7.5808],[7,7.716],[8,7.7504],[9,7.7692],[10,7.7771],[15,7.7614],[20,7.7526],[30,7.7345]]
+},
+{
+name: 'End of 2025',
+marker: { radius: 5},
+data: [[1,4.8697],[2,5.1021],[3,5.312],[4,5.5017],[5,5.6694],[7,5.9277],[8,6.0277],[9,6.1149],[10,6.1945],[15,6.4837],[20,6.6232],[30,6.7094]]
+}
+      ]
+  });
+
+  //set definition
+  parent.document.getElementById("indicatorTitle").innerHTML="LCY Government Bond Yield Movements";
+  parent.document.getElementById("indicatorDefinition").innerHTML="<p>1. No historical data available due to license agreements with data providers.<\/p>\n<p>2. Data presented in basis points (bps).<\/p>\n<p>MTD=month-to-date; WTD=week-to-date; YTD=year-to-date<\/p>\n<blockquote>Source: Bloomberg LP.<\/blockquote>";
+
+  parent.chartLayout.cells("a").progressOff();
+  parent.chartSb.setText("Click and drag in the plot area to zoom in");
+
+  parent.document.getElementById("closing-date").innerHTML="10-Dec-26";
+
+}
+</script>
+</head>
+<body style="margin:10px 10px 10px 10px;" onload="doOnLoad();">
+<div id="container" style="min-width:310px;min-height:340px;margin:0 auto;height:99%;width:100%;"></div>
+<script type="text/javascript" src="/_Incapsula_Resource?SWJIYLWA=719d34d31c8e3a6e6fffd425f7e032f3&ns=1&cb=884780771" async></script></body>
+</html>
