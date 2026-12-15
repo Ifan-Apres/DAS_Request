@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAS_Request — Macroeconomic Data Release (BSI)</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 7mm 8mm;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: #EEF2F5;
+    color: #1E293B;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    line-height: 1.35;
+  }
+  .toolbar {
+    max-width: 210mm;
+    margin: 10px auto 6px auto;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .btn-print {
+    background: #0D5C58;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-print:hover { background: #094542; }
+  .page {
+    width: 210mm;
+    min-height: 292mm;
+    margin: 0 auto 14px auto;
+    background: #FFFFFF;
+    padding: 8mm 10mm;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.10);
+  }
+  @media print {
+    body { background: #FFFFFF; }
+    .no-print { display: none !important; }
+    .page {
+      width: 100%;
+      min-height: auto;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1.5px solid #CBD5E1;
+    padding-bottom: 9px;
+    margin-bottom: 10px;
+  }
+  .kicker {
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    color: #00A39D;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: #0F172A;
+    line-height: 1.18;
+    margin-bottom: 4px;
+    max-width: 155mm;
+  }
+  .subtitle {
+    font-size: 9.2px;
+    color: #475569;
+    max-width: 158mm;
+  }
+  .bsi-badge {
+    background: #00A39D;
+    color: #FFFFFF;
+    border-radius: 6px;
+    padding: 6px 10px;
+    text-align: left;
+    min-width: 31mm;
+    border-top: 3px solid #E59819;
+  }
+  .bsi-badge .logo {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    line-height: 1;
+  }
+  .bsi-badge .sub {
+    font-size: 6.5px;
+    letter-spacing: 0.5px;
+    opacity: 0.95;
+    margin-top: 2px;
+  }
+
+  /* KPI Strip */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 11px;
+  }
+  .kpi-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+  .kpi-val {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0D5C58;
+    line-height: 1.1;
+  }
+  .kpi-label {
+    font-size: 8.5px;
+    font-weight: 700;
+    color: #334155;
+    margin-top: 2px;
+  }
+  .kpi-sub {
+    font-size: 7.5px;
+    color: #64748B;
+    margin-top: 1px;
+  }
+
+  /* Main 2-Col Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .section-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid #E2E8F0;
+    padding-bottom: 3px;
+    margin-bottom: 7px;
+  }
+  .section-title {
+    font-size: 8.8px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #0F172A;
+  }
+  .section-note {
+    font-size: 7.3px;
+    color: #64748B;
+  }
+
+  /* Coverage Bars */
+  .bar-row { margin-bottom: 6.5px; }
+  .bar-label-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8px;
+    margin-bottom: 2px;
+  }
+  .bar-name { color: #1E293B; font-weight: 600; }
+  .bar-val { color: #475569; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bar-track {
+    width: 100%;
+    height: 7px;
+    background: #E2E8F0;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+  }
+
+  /* Callout Box */
+  .callout {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-left: 3.5px solid #E59819;
+    border-radius: 5px;
+    padding: 7px 9px;
+    margin-top: 8px;
+  }
+  .callout-title {
+    font-size: 8px;
+    font-weight: 800;
+    color: #B45309;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .callout-text {
+    font-size: 7.8px;
+    color: #451A03;
+    line-height: 1.38;
+  }
+
+  /* Trend Box & Table */
+  .trend-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    padding: 6px 8px 3px 8px;
+    margin-bottom: 8px;
+  }
+  table.macro-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.8px;
+  }
+  table.macro-tbl th {
+    text-align: left;
+    font-size: 7px;
+    text-transform: uppercase;
+    color: #64748B;
+    border-bottom: 1px solid #CBD5E1;
+    padding: 3px 3px;
+  }
+  table.macro-tbl th.num, table.macro-tbl td.td-val, table.macro-tbl td.td-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  table.macro-tbl td {
+    padding: 3.2px 3px;
+    border-bottom: 1px solid #F1F5F9;
+  }
+  .td-name { font-weight: 600; color: #0F172A; }
+  .td-per { color: #64748B; font-size: 7.3px; }
+  .td-val { font-weight: 700; color: #0D5C58; }
+  .td-num { color: #334155; }
+
+  /* 4 Use-Cases Strip */
+  .usecase-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    border-top: 1px solid #E2E8F0;
+    padding-top: 8px;
+    margin-bottom: 10px;
+  }
+  .uc-title {
+    font-size: 8.2px;
+    font-weight: 700;
+    color: #0D5C58;
+    margin-bottom: 2px;
+  }
+  .uc-desc {
+    font-size: 7.5px;
+    color: #475569;
+    line-height: 1.32;
+  }
+
+  /* Dark Teal Access Panel */
+  .access-panel {
+    background: #0F4C4A;
+    color: #F8FAFC;
+    border-radius: 7px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+  .access-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 7px;
+  }
+  .access-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+  .access-sub {
+    font-size: 7.6px;
+    color: #CBD5E1;
+    margin-top: 1px;
+  }
+  .pill-badge {
+    background: #E59819;
+    color: #1E293B;
+    font-family: Consolas, monospace;
+    font-size: 8px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+  .file-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3px;
+    margin-bottom: 7px;
+  }
+  .file-row {
+    display: grid;
+    grid-template-columns: 56mm 1fr;
+    gap: 8px;
+    font-size: 7.6px;
+    align-items: baseline;
+  }
+  .file-name {
+    font-family: Consolas, monospace;
+    color: #5EEAD4;
+    font-weight: 600;
+  }
+  .file-desc { color: #E2E8F0; }
+
+  .code-box {
+    background: #083331;
+    border: 1px solid #1E6B66;
+    border-radius: 5px;
+    padding: 6px 9px;
+  }
+  .code-hdr {
+    font-size: 7px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #FDE68A;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  pre.code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 7.3px;
+    color: #E2E8F0;
+    line-height: 1.38;
+    white-space: pre-wrap;
+  }
+
+  /* Footer */
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.2px;
+    color: #64748B;
+    border-top: 1px solid #E2E8F0;
+    padding-top: 5px;
+  }
+  .footer strong { color: #0D5C58; }
+</style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <button class="btn-print" onclick="window.print()">Print / Save as PDF (A4)</button>
+  </div>
+
+  <div class="page">
+    <!-- Header -->
+    <div class="header">
+      <div>
+        <div class="kicker">MACRO DATA ENGINEERING RELEASE • BPS, BI/BIS &amp; KEMENKEU • PERIODE 2016-01 S.D. 2026-11</div>
+        <h1 class="title">Dataset Makroekonomi Nasional (26 Indikator) Siap Pakai untuk Risk Scoring &amp; Stress Testing BSI</h1>
+        <p class="subtitle">Diekstraksi otomatis dari sumber resmi BPS WebAPI, Bank Indonesia (SDDS/Laporan), BIS Statistical API v2, dan Kemenkeu/OECD/ADB. Tersedia dalam format lokal <strong>Parquet &amp; CSV (Point-in-Time As-Of)</strong> dan siap di-ingest ke <strong>Big Data / Impala</strong> saat akses tersedia.</p>
+      </div>
+      <div class="bsi-badge">
+        <div class="logo">BSI</div>
+        <div class="sub">BANK SYARIAH INDONESIA</div>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-val">26</div>
+        <div class="kpi-label">Indikator Makro Aktif</div>
+        <div class="kpi-sub">16 BPS • 6 BI/BIS • 4 Kemenkeu</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val">2.277</div>
+        <div class="kpi-label">Baris Observasi Long</div>
+        <div class="kpi-sub">0 NaN/Inf • 100% release_date valid</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val">131 Bln</div>
+        <div class="kpi-label">Matriks As-Of (2016–2026)</div>
+        <div class="kpi-sub">Zero look-ahead bias (tutup buku)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val">104</div>
+        <div class="kpi-label">Fitur Siap Model &amp; Lineage</div>
+        <div class="kpi-sub">Status monitor: OK (0 alert)</div>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Content -->
+    <div class="main-grid">
+      <!-- Left Column -->
+      <div>
+        <div class="section-hdr">
+          <span class="section-title">Cakupan Historis per Domain (131 Bln)</span>
+          <span class="section-note">Teal: &ge;70% • Kuning: seri baru/terbatas</span>
+        </div>
+        
+            <div class="bar-row">
+              <div class="bar-label-line">
+                <span class="bar-name">Moneter &amp; Kurs (BI-Rate, JISDOR, Cadangan Devisa)</span>
+                <span class="bar-val">131/131 bln (100,0%)</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: 100.0%; background: #00A39D;"></div>
+              </div>
+            </div>
+            
+
+            <div class="bar-row">
+              <div class="bar-label-line">
+                <span class="bar-name">Fiskal APBN &amp; Perdagangan (Ekspor, Impor, Neraca)</span>
+                <span class="bar-val">130/131 bln (99,2%)</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: 99.2%; background: #00A39D;"></div>
+              </div>
+            </div>
+            
+
+            <div class="bar-row">
+              <div class="bar-label-line">
+                <span class="bar-name">PDB &amp; Produksi Industri (Seri 2010 &amp; IBS)</span>
+                <span class="bar-val">129/131 bln (98,5%)</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: 98.5%; background: #00A39D;"></div>
+              </div>
+            </div>
+            
+
+            <div class="bar-row">
+              <div class="bar-label-line">
+                <span class="bar-name">Yield SBN 10 Tahun (OECD + ADB Snapshot)</span>
+                <span class="bar-val">110/131 bln (84,0%)</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: 84.0%; background: #E59819;"></div>
+              </div>
+            </div>
+            
+
+            <div class="bar-row">
+              <div class="bar-label-line">
+                <span class="bar-name">Nilai Tukar Petani (NTP 2018=100)</span>
+                <span class="bar-val">95/131 bln (72,5%)</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: 72.5%; background: #00A39D;"></div>
+              </div>
+            </div>
+            
+
+            <div class="bar-row">
+              <div class="bar-label-line">
+                <span class="bar-name">Inflasi Pangan &amp; Transportasi (2022=100)</span>
+                <span class="bar-val">35/131 bln (26,7%)</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: 26.7%; background: #E59819;"></div>
+              </div>
+            </div>
+            
+
+            <div class="bar-row">
+              <div class="bar-label-line">
+                <span class="bar-name">Indeks Keyakinan Konsumen (IKK BI Native)</span>
+                <span class="bar-val">3/131 bln (2,3%)</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: 2.3%; background: #E59819;"></div>
+              </div>
+            </div>
+            
+
+        <div class="callout">
+          <div class="callout-title">Implikasi Risiko BSI &amp; Kesiapan Integrasi Big Data</div>
+          <p class="callout-text">
+            Tekanan suku bunga (<strong>BI-Rate 6,00%</strong>, <strong>SBN 10Y 8,01%</strong>) &amp; kurs (<strong>Rp18.423</strong>) menuntut simulasi <em>margin compression</em> pada pembiayaan <em>fixed-margin</em> Murabahah, sementara inflasi pangan (<strong>4,52%</strong>) &amp; transportasi (<strong>4,74%</strong>) menjadi <em>leading indicator</em> Collection Scoring ritel di tengah pertumbuhan PDB <strong>5,47%</strong>. Seluruh output sudah berbentuk skema <strong>Parquet/CSV terstandar</strong>—siap dipakai lokal hari ini dan tinggal dipindah ke HDFS/Impala tanpa ubah skema.
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div>
+        <div class="section-hdr">
+          <span class="section-title">Dinamika Moneter vs Inflasi (2024–2026)</span>
+          <span class="section-note">Sumber: BIS API &amp; BPS</span>
+        </div>
+        <div class="trend-box">
+          <svg viewBox="0 0 430 155" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg"><rect x="30" y="2" width="10" height="3.5" rx="1.5" fill="#0D5C58"/><text x="43" y="6" font-size="8.5" fill="#334155">BI-Rate (%)</text><rect x="156" y="2" width="10" height="3.5" rx="1.5" fill="#00A39D"/><text x="169" y="6" font-size="8.5" fill="#334155">Inflasi Umum YoY (%)</text><rect x="282" y="2" width="10" height="3.5" rx="1.5" fill="#E59819"/><text x="295" y="6" font-size="8.5" fill="#334155">Inflasi Pangan YoY (%)</text><line x1="30" y1="131.0" x2="388" y2="131.0" stroke="#E2E8F0" stroke-width="0.8"/><text x="25" y="134.0" text-anchor="end" font-size="8.5" fill="#64748B">0%</text><line x1="30" y1="101.8" x2="388" y2="101.8" stroke="#E2E8F0" stroke-width="0.8"/><text x="25" y="104.8" text-anchor="end" font-size="8.5" fill="#64748B">2%</text><line x1="30" y1="72.5" x2="388" y2="72.5" stroke="#E2E8F0" stroke-width="0.8"/><text x="25" y="75.5" text-anchor="end" font-size="8.5" fill="#64748B">4%</text><line x1="30" y1="43.2" x2="388" y2="43.2" stroke="#E2E8F0" stroke-width="0.8"/><text x="25" y="46.2" text-anchor="end" font-size="8.5" fill="#64748B">6%</text><line x1="30" y1="14.0" x2="388" y2="14.0" stroke="#E2E8F0" stroke-width="0.8"/><text x="25" y="17.0" text-anchor="end" font-size="8.5" fill="#64748B">8%</text><text x="30.0" y="148" text-anchor="middle" font-size="8.5" fill="#64748B">2024</text><text x="156.4" y="148" text-anchor="middle" font-size="8.5" fill="#64748B">2025</text><text x="282.7" y="148" text-anchor="middle" font-size="8.5" fill="#64748B">2026</text><text x="388.0" y="148" text-anchor="middle" font-size="8.5" fill="#64748B">26-11</text><path d="M30.0,43.2 L40.5,43.2 L51.1,43.2 L61.6,39.6 L72.1,39.6 L82.6,39.6 L93.2,39.6 L103.7,39.6 L114.2,43.2 L124.8,43.2 L135.3,43.2 L145.8,43.2 L156.4,46.9 L166.9,46.9 L177.4,46.9 L187.9,46.9 L198.5,50.6 L209.0,50.6 L219.5,54.2 L230.1,57.9 L240.6,61.5 L251.1,61.5 L261.6,61.5 L272.2,61.5 L282.7,61.5 L293.2,61.5 L303.8,61.5 L314.3,61.5 L324.8,54.2 L335.4,50.6 L345.9,46.9 L356.4,46.9 L366.9,46.9 L377.5,46.9 L388.0,43.2" fill="none" stroke="#0D5C58" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="388.0" cy="43.2" r="3" fill="#0D5C58" stroke="#fff" stroke-width="1"/><path d="M30.0,93.4 L40.5,90.8 L51.1,86.4 L61.6,87.1 L72.1,89.5 L82.6,94.3 L93.2,99.8 L103.7,100.0 L114.2,104.1 L124.8,106.0 L135.3,108.3 L145.8,108.0 L156.4,119.9 L166.9,132.3 L177.4,115.9 L187.9,102.5 L198.5,107.6 L209.0,103.7 L219.5,96.3 L230.1,97.2 L240.6,92.2 L251.1,89.2 L261.6,91.2 L272.2,88.3 L282.7,79.1 L293.2,61.4 L303.8,80.1 L314.3,95.6 L324.8,86.0 L335.4,82.2 L345.9,88.9 L356.4,84.3 L366.9,83.0 L377.5,83.8 L388.0,87.0" fill="none" stroke="#00A39D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="388.0" cy="87.0" r="3" fill="#00A39D" stroke="#fff" stroke-width="1"/><path d="M30.0,45.6 L40.5,38.0 L51.1,22.3 L61.6,28.0 L72.1,40.6 L82.6,58.6 L93.2,77.5 L103.7,81.4 L114.2,93.4 L124.8,96.6 L135.3,106.4 L145.8,103.2 L156.4,77.0 L166.9,98.1 L177.4,100.7 L187.9,99.3 L198.5,115.9 L209.0,101.9 L219.5,76.2 L230.1,72.6 L240.6,57.7 L251.1,58.0 L261.6,68.8 L272.2,64.0 L282.7,108.5 L293.2,79.7 L303.8,82.2 L314.3,86.2 L324.8,58.8 L335.4,62.7 L345.9,87.6 L356.4,74.5 L366.9,67.1 L377.5,60.5 L388.0,64.9" fill="none" stroke="#E59819" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="388.0" cy="64.9" r="3" fill="#E59819" stroke="#fff" stroke-width="1"/><text x="393.0" y="46.2" font-size="8.5" font-weight="700" fill="#0D5C58">6,00%</text><text x="393.0" y="90.0" font-size="8.5" font-weight="700" fill="#00A39D">3,01%</text><text x="393.0" y="67.9" font-size="8.5" font-weight="700" fill="#E59819">4,52%</text></svg>
+        </div>
+
+        <div class="section-hdr">
+          <span class="section-title">Snapshot Indikator Kunci Terkini</span>
+          <span class="section-note">Nilai tutup &amp; perubahan 3M / YoY</span>
+        </div>
+        <table class="macro-tbl">
+          <thead>
+            <tr>
+              <th>Indikator</th>
+              <th>Periode</th>
+              <th class="num">Nilai</th>
+              <th class="num">&Delta; 3M</th>
+              <th class="num">YoY</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="td-name">BI-Rate (Kebijakan)</td>
+              <td class="td-per">2026-11</td>
+              <td class="td-val">6,00%</td>
+              <td class="td-num">+0,25</td>
+              <td class="td-num">+1,25 pp</td>
+            </tr>
+            
+
+            <tr>
+              <td class="td-name">Yield SBN 10 Tahun</td>
+              <td class="td-per">2026-12</td>
+              <td class="td-val">8,01%</td>
+              <td class="td-num">—</td>
+              <td class="td-num">—</td>
+            </tr>
+            
+
+            <tr>
+              <td class="td-name">Kurs JISDOR USD/IDR</td>
+              <td class="td-per">2026-12</td>
+              <td class="td-val">Rp18.423</td>
+              <td class="td-num">+677</td>
+              <td class="td-num">+10,43%</td>
+            </tr>
+            
+
+            <tr>
+              <td class="td-name">Inflasi Umum (YoY)</td>
+              <td class="td-per">2026-11</td>
+              <td class="td-val">3,01%</td>
+              <td class="td-num">-0,18</td>
+              <td class="td-num">+0,29 pp</td>
+            </tr>
+            
+
+            <tr>
+              <td class="td-name">Inflasi Pangan (YoY)</td>
+              <td class="td-per">2026-11</td>
+              <td class="td-val">4,52%</td>
+              <td class="td-num">+0,66</td>
+              <td class="td-num">+0,27 pp</td>
+            </tr>
+            
+
+            <tr>
+              <td class="td-name">Pertumbuhan PDB (YoY)</td>
+              <td class="td-per">2026-Q3</td>
+              <td class="td-val">5,47%</td>
+              <td class="td-num">+0,18</td>
+              <td class="td-num">+0,43 pp</td>
+            </tr>
+            
+
+            <tr>
+              <td class="td-name">Pengangguran (TPT)</td>
+              <td class="td-per">2026-08</td>
+              <td class="td-val">4,75%</td>
+              <td class="td-num">0,00</td>
+              <td class="td-num">-0,10 pp</td>
+            </tr>
+            
+
+            <tr>
+              <td class="td-name">PMI-BI Manufaktur</td>
+              <td class="td-per">2026-Q3</td>
+              <td class="td-val">52,28</td>
+              <td class="td-num">+0,85</td>
+              <td class="td-num">+0,62</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4 Use Cases -->
+    <div class="usecase-grid">
+      <div>
+        <div class="uc-title">1. Application Scoring</div>
+        <div class="uc-desc">Kalibrasi cutoff underwriting ritel &amp; UMKM berdasarkan siklus BI-Rate, TPT, dan NTP riil.</div>
+      </div>
+      <div>
+        <div class="uc-title">2. Collection Scoring</div>
+        <div class="uc-desc">Deteksi dini tekanan arus kas debitur lewat delta 3M inflasi pangan, transportasi, &amp; JISDOR.</div>
+      </div>
+      <div>
+        <div class="uc-title">3. Stress Testing (PSAK 71)</div>
+        <div class="uc-desc">Simulasi guncangan suku bunga, SBN 10Y, kurs, &amp; PDB terhadap proyeksi ECL dan NPF.</div>
+      </div>
+      <div>
+        <div class="uc-title">4. Audit Lineage OJK</div>
+        <div class="uc-desc">104 fitur terdokumentasi eksplisit dengan source_url, api_endpoint, dan release_date.</div>
+      </div>
+    </div>
+
+    <!-- Bottom Dark Teal Panel -->
+    <div class="access-panel">
+      <div class="access-hdr">
+        <div>
+          <div class="access-title">Akses Dataset Lokal &amp; Jalur Migrasi ke Big Data / Impala</div>
+          <div class="access-sub">Saat akses Impala belum tersedia, tim dapat langsung memakai file lokal <code>data/processed/</code> dengan skema identik target Hive/Impala.</div>
+        </div>
+        <div class="pill-badge">data/processed/*.parquet | .csv</div>
+      </div>
+
+      <div class="file-list">
+        <div class="file-row"><span class="file-name">macro_features_asof_wide.csv</span><span class="file-desc">Tabel training utama (131 bln &times; 158 kol) berbasis <code>release_date &le; as_of_date</code> — anti look-ahead bias.</span></div>
+        <div class="file-row"><span class="file-name">macro_features_wide.csv</span><span class="file-desc">Matriks kalender bulanan tutup buku (<code>2016-01</code>–<code>2026-11</code>) + delta 3M, 6M, &amp; <code>__yoy_pct</code> / <code>__yoy_diff</code>.</span></div>
+        <div class="file-row"><span class="file-name">macro_indicators_long.parquet</span><span class="file-desc">Tabel fakta canonical (2.277 baris) — siap langsung di-ingest ke Hive/Impala external table.</span></div>
+        <div class="file-row"><span class="file-name">macro_features_live_snapshot.csv</span><span class="file-desc">Snapshot bulan berjalan (<code>2026-12</code>) terpisah agar angka mid-month tidak mencemari data training.</span></div>
+        <div class="file-row"><span class="file-name">macro_feature_lineage.csv</span><span class="file-desc">Kamus audit 104 fitur berisi <code>source_url</code>, <code>api_endpoint</code>, dan frekuensi resmi per fitur.</span></div>
+      </div>
+
+      <div class="code-box">
+        <div class="code-hdr">Contoh Pemakaian Langsung di Python (Siap Diganti Query Impala Nanti)</div>
+        <pre class="code">import pandas as pd
+macro = pd.read_csv("data/processed/macro_features_asof_wide.csv")
+# Point-in-time join ke tabel pengajuan/koleksi kredit berdasarkan bulan scoring:
+df_model = df_kredit.merge(macro, left_on="scoring_month", right_on="as_of_month", how="left")</pre>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <span>Sumber: BPS WebAPI v1, Bank Indonesia (SDDS/Laporan), BIS Statistical API v2, OECD SDMX &amp; ADB &bull; Jadwal Cron Tgl 1–2, 5–6, 16</span>
+      <span><strong>Data Management - DAS</strong></span>
+    </div>
+  </div>
+</body>
+</html>
