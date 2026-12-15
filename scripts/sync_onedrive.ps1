@@ -40,7 +40,7 @@ function Invoke-SafeMirror {
     $args = @(
         $Source,
         $Destination,
-        "/MIR",
+        "/E",
         "/R:2",
         "/W:2",
         "/NP",
