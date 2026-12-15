@@ -15,7 +15,11 @@ from src.extractors.bi_extractor import extract_bi_indicators
 from src.extractors.bps_extractor import extract_bps_indicators
 from src.extractors.kemenkeu_extractor import extract_kemenkeu_indicators
 from src.storage.exporter import export_datasets
-from src.transformers.feature_builder import build_feature_lineage, build_wide_features
+from src.transformers.feature_builder import (
+    build_asof_wide_features,
+    build_feature_lineage,
+    build_wide_features,
+)
 from src.transformers.normalizer import normalize_records
 
 SOURCE_AGENCY_MAP: dict[str, str] = {
@@ -152,9 +156,17 @@ def main() -> int:
                 len(long_df),
             )
 
-    wide_df = build_wide_features(long_df, cfg_by_code)
-    lineage_df = build_feature_lineage(long_df, wide_df, cfg_by_code)
-    paths = export_datasets(long_df, wide_df, lineage_df, processed_dir)
+    wide_closed_df, wide_live_df = build_wide_features(long_df, cfg_by_code)
+    asof_wide_df = build_asof_wide_features(long_df)
+    lineage_df = build_feature_lineage(long_df, wide_closed_df, cfg_by_code)
+    paths = export_datasets(
+        long_df,
+        wide_closed_df,
+        asof_wide_df,
+        wide_live_df,
+        lineage_df,
+        processed_dir,
+    )
 
     logger.info("Pipeline completed successfully.")
     for label, path in paths.items():

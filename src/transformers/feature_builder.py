@@ -1,11 +1,11 @@
-"""Wide Time-Series feature builder and feature-level provenance lineage generator."""
+"""Wide Time-Series, Point-in-Time As-Of Wide, and Feature Lineage builders."""
 
 from __future__ import annotations
 
 import calendar
 import logging
 import re
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 import numpy as np
@@ -15,8 +15,8 @@ logger = logging.getLogger(__name__)
 
 QUARTER_TO_MONTH: dict[str, str] = {"1": "03", "2": "06", "3": "09", "4": "12"}
 
-# Positive stock/flow indicators where YoY change is best expressed as % growth;
-# signed balances (trade balance, APBN balance) and rates/indices use point difference.
+# Positive stock/flow indicators where YoY change is expressed as % growth (__yoy_pct);
+# rates, indices, growth rates, and signed balances use 12-month point difference (__yoy_diff).
 PCT_CHANGE_YOY_CODES: frozenset[str] = frozenset(
     {
         "BI_JISDOR_USD_IDR",
@@ -28,6 +28,12 @@ PCT_CHANGE_YOY_CODES: frozenset[str] = frozenset(
         "KEMENKEU_APBN_EXPENDITURE_IDR",
     }
 )
+
+MAX_STALENESS_DAYS_BY_FREQ: dict[str, int] = {
+    "monthly": 95,
+    "quarterly": 185,
+    "semiannual": 275,
+}
 
 
 def _to_monthly_period(observation_period: str) -> str:
@@ -43,22 +49,38 @@ def _month_end_date(month_str: str) -> date:
     return date(year, month, calendar.monthrange(year, month)[1])
 
 
+def _compute_derived_block(base_df: pd.DataFrame) -> pd.DataFrame:
+    """Compute __delta_3m, __delta_6m, and explicitly named __yoy_pct or __yoy_diff."""
+    derived: dict[str, pd.Series] = {}
+    for col in base_df.columns:
+        series = base_df[col].astype(float)
+        derived[f"{col}__delta_3m"] = series.diff(3)
+        derived[f"{col}__delta_6m"] = series.diff(6)
+        if col in PCT_CHANGE_YOY_CODES:
+            yoy = series.pct_change(12, fill_method=None) * 100.0
+            derived[f"{col}__yoy_pct"] = yoy.replace([np.inf, -np.inf], np.nan)
+        else:
+            derived[f"{col}__yoy_diff"] = series.diff(12)
+    return pd.DataFrame(derived, index=base_df.index).round(6)
+
+
 def build_wide_features(
     long_df: pd.DataFrame,
     indicator_configs: dict[str, dict[str, Any]] | None = None,
-) -> pd.DataFrame:
-    """Pivot canonical Long records to a monthly Wide matrix with lag-aware ffill, deltas, and provenance.
+    *,
+    cutoff_month: str | None = None,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Pivot Long records to monthly Wide matrices, separating closed months from live snapshot.
 
-    Rules:
-    - Quarterly indicators are forward-filled up to 3 months (`limit=3`).
-    - Semiannual indicators (e.g. TPT) are forward-filled up to 6 months (`limit=6`).
-    - Monthly indicators are kept on their observed monthly timestamps (no look-ahead).
-    - Derived features computed per indicator: `__delta_3m`, `__delta_6m`, `__yoy_chg`.
-    - Provenance columns `<CODE>__source_url` and `<CODE>__api_endpoint` are appended per indicator.
+    Returns:
+        Tuple of ``(wide_closed_df, wide_live_df)`` where ``wide_closed_df`` strictly
+        excludes the current unfinished calendar month (``observation_period < cutoff_month``)
+        and ``wide_live_df`` holds the in-progress nowcast/live month(s).
     """
     if long_df.empty:
-        return pd.DataFrame()
+        return pd.DataFrame(), pd.DataFrame()
 
+    current_month = cutoff_month or date.today().strftime("%Y-%m")
     work = long_df.copy()
     work["monthly_period"] = work["observation_period"].astype(str).map(_to_monthly_period)
     work["release_date_dt"] = pd.to_datetime(work["release_date"])
@@ -78,7 +100,6 @@ def build_wide_features(
         )
         .reindex(full_months)
     )
-
     url_piv = (
         work.pivot_table(
             index="monthly_period",
@@ -105,7 +126,7 @@ def build_wide_features(
         .ffill()
     )
 
-    # Apply frequency-appropriate forward-fill (never backfill!)
+    # Forward-fill quarterly (limit=3) and semiannual (limit=6) series cleanly; never backfill!
     for col in pivoted.columns:
         freq = freq_by_code.get(col, "monthly")
         if freq == "quarterly":
@@ -119,33 +140,16 @@ def build_wide_features(
 
     indicator_cols = sorted(pivoted.columns.tolist())
     pivoted = pivoted[indicator_cols]
+    derived_df = _compute_derived_block(pivoted)
 
-    derived_blocks: dict[str, pd.Series] = {}
+    # Populate provenance URLs ONLY on rows where the indicator value is actually present
     provenance_blocks: dict[str, pd.Series] = {}
     for col in indicator_cols:
-        series = pivoted[col].astype(float)
-        derived_blocks[f"{col}__delta_3m"] = series.diff(3)
-        derived_blocks[f"{col}__delta_6m"] = series.diff(6)
-        if col in PCT_CHANGE_YOY_CODES:
-            yoy = series.pct_change(12, fill_method=None) * 100.0
-            derived_blocks[f"{col}__yoy_chg"] = yoy.replace([np.inf, -np.inf], np.nan)
-        else:
-            derived_blocks[f"{col}__yoy_chg"] = series.diff(12)
-
-        cfg = (indicator_configs or {}).get(col, {})
-        default_url = str(
-            cfg.get("source_url")
-            or work.loc[work["indicator_code"] == col, "source_url"].iloc[0]
-        )
-        default_api = str(
-            cfg.get("api_endpoint")
-            or work.loc[work["indicator_code"] == col, "api_endpoint"].iloc[0]
-        )
-        provenance_blocks[f"{col}__source_url"] = url_piv[col].fillna(default_url)
-        provenance_blocks[f"{col}__api_endpoint"] = api_piv[col].fillna(default_api)
-
-    derived_df = pd.DataFrame(derived_blocks, index=pivoted.index).round(6)
+        mask = pivoted[col].notna()
+        provenance_blocks[f"{col}__source_url"] = url_piv[col].where(mask, "")
+        provenance_blocks[f"{col}__api_endpoint"] = api_piv[col].where(mask, "")
     provenance_df = pd.DataFrame(provenance_blocks, index=pivoted.index)
+
     wide = pd.concat([pivoted.round(6), derived_df, provenance_df], axis=1)
     wide = wide.replace([np.inf, -np.inf], np.nan)
 
@@ -154,13 +158,105 @@ def build_wide_features(
     wide.insert(0, "observation_period", wide.index)
     wide = wide.reset_index(drop=True)
 
+    closed_df = wide[wide["observation_period"] < current_month].reset_index(drop=True)
+    live_df = wide[wide["observation_period"] >= current_month].reset_index(drop=True)
+
     logger.info(
-        "Built wide feature matrix: %d monthly periods x %d columns (%d base indicators + provenance).",
-        len(wide),
+        "Built wide matrices: closed=%d months (< %s), live_snapshot=%d months (>= %s), %d cols.",
+        len(closed_df),
+        current_month,
+        len(live_df),
+        current_month,
         len(wide.columns),
-        len(indicator_cols),
     )
-    return wide
+    return closed_df, live_df
+
+
+def build_asof_wide_features(
+    long_df: pd.DataFrame,
+    *,
+    cutoff_month: str | None = None,
+) -> pd.DataFrame:
+    """Build a strict Point-in-Time (As-Of) monthly Wide table for zero-leakage credit scoring.
+
+    For each closed scoring month ``as_of_month`` (``as_of_date = month_end``), every
+    indicator column contains ONLY the latest observation whose ``release_date <= as_of_date``
+    (and within frequency-appropriate staleness bounds). Joining credit applications or
+    collection snapshots by ``as_of_month`` guarantees zero look-ahead bias.
+    """
+    if long_df.empty:
+        return pd.DataFrame()
+
+    current_month = cutoff_month or date.today().strftime("%Y-%m")
+    work = long_df.copy()
+    work["period_end_dt"] = pd.to_datetime(work["period_end_date"]).dt.date
+    work["release_dt"] = pd.to_datetime(work["release_date"]).dt.date
+    work["monthly_period"] = work["observation_period"].astype(str).map(_to_monthly_period)
+
+    closed_months_src = work.loc[work["monthly_period"] < current_month, "monthly_period"]
+    if closed_months_src.empty:
+        return pd.DataFrame()
+
+    min_p = pd.Period(closed_months_src.min(), freq="M")
+    max_p = pd.Period(closed_months_src.max(), freq="M")
+    asof_months = [str(p) for p in pd.period_range(min_p, max_p, freq="M")]
+    asof_dates = [_month_end_date(m) for m in asof_months]
+
+    indicator_cols = sorted(work["indicator_code"].unique().tolist())
+    freq_by_code = work.groupby("indicator_code")["frequency"].first().to_dict()
+
+    val_data: dict[str, list[float]] = {c: [] for c in indicator_cols}
+    url_data: dict[str, list[str]] = {c: [] for c in indicator_cols}
+    api_data: dict[str, list[str]] = {c: [] for c in indicator_cols}
+
+    grouped = {
+        code: grp.sort_values(["period_end_dt", "release_dt"])
+        for code, grp in work.groupby("indicator_code")
+    }
+
+    for asof_dt in asof_dates:
+        for code in indicator_cols:
+            grp = grouped[code]
+            available = grp[grp["release_dt"] <= asof_dt]
+            if available.empty:
+                val_data[code].append(np.nan)
+                url_data[code].append("")
+                api_data[code].append("")
+                continue
+
+            latest = available.iloc[-1]
+            max_stale = MAX_STALENESS_DAYS_BY_FREQ.get(freq_by_code.get(code, "monthly"), 95)
+            age_days = (asof_dt - latest["period_end_dt"]).days
+            if age_days > max_stale:
+                val_data[code].append(np.nan)
+                url_data[code].append("")
+                api_data[code].append("")
+                continue
+
+            val_data[code].append(float(latest["value"]))
+            url_data[code].append(str(latest["source_url"]))
+            api_data[code].append(str(latest["api_endpoint"]))
+
+    base_df = pd.DataFrame(val_data, index=asof_months)
+    derived_df = _compute_derived_block(base_df)
+    provenance_blocks: dict[str, list[str]] = {}
+    for code in indicator_cols:
+        provenance_blocks[f"{code}__source_url"] = url_data[code]
+        provenance_blocks[f"{code}__api_endpoint"] = api_data[code]
+    provenance_df = pd.DataFrame(provenance_blocks, index=asof_months)
+
+    asof_wide = pd.concat([base_df.round(6), derived_df, provenance_df], axis=1)
+    asof_wide = asof_wide.replace([np.inf, -np.inf], np.nan)
+    asof_wide.insert(0, "as_of_date", [d.isoformat() for d in asof_dates])
+    asof_wide.insert(0, "as_of_month", asof_months)
+    asof_wide = asof_wide.reset_index(drop=True)
+
+    logger.info(
+        "Built Point-in-Time As-Of Wide matrix: %d closed months x %d columns.",
+        len(asof_wide),
+        len(asof_wide.columns),
+    )
+    return asof_wide
 
 
 def build_feature_lineage(
@@ -195,6 +291,16 @@ def build_feature_lineage(
         valid_mask = wide_df[feat].notna()
         valid_periods = wide_df.loc[valid_mask, "observation_period"]
 
+        unit_label = str(cfg.get("unit", ""))
+        if feat_type == "yoy_pct":
+            unit_label = "% (YoY)"
+        elif feat_type == "yoy_diff":
+            unit_label = f"diff 12m ({unit_label})"
+        elif feat_type == "delta_3m":
+            unit_label = f"diff 3m ({unit_label})"
+        elif feat_type == "delta_6m":
+            unit_label = f"diff 6m ({unit_label})"
+
         rows.append(
             {
                 "feature_name": feat,
@@ -202,7 +308,7 @@ def build_feature_lineage(
                 "indicator_name": cfg.get("indicator_name", base_code),
                 "feature_type": feat_type,
                 "category": cfg.get("category", ""),
-                "unit": cfg.get("unit", ""),
+                "unit": unit_label,
                 "frequency": cfg.get("frequency", ""),
                 "release_lag_days": cfg.get("release_lag_days", 0),
                 "source_agency": cfg.get("source_agency", ""),

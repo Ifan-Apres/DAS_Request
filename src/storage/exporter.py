@@ -1,4 +1,4 @@
-"""Idempotent atomic exporter for processed Long, Wide, and Lineage datasets."""
+"""Idempotent atomic exporter for Long, Closed Wide, As-Of Wide, Live Snapshot, and Lineage datasets."""
 
 from __future__ import annotations
 
@@ -65,14 +65,18 @@ def _atomic_write_parquet(df: pd.DataFrame, target: Path) -> None:
 
 def export_datasets(
     long_df: pd.DataFrame,
-    wide_df: pd.DataFrame,
+    wide_closed_df: pd.DataFrame,
+    asof_wide_df: pd.DataFrame,
+    wide_live_df: pd.DataFrame,
     lineage_df: pd.DataFrame,
     output_dir: Path,
 ) -> dict[str, Path]:
-    """Validate and atomically write Long (CSV + Parquet), Wide (CSV), and Lineage (CSV) datasets."""
+    """Validate and atomically write all processed macroeconomic datasets."""
     _validate_long_df(long_df)
-    if wide_df.empty:
-        raise ValueError("Cannot export empty wide_df.")
+    if wide_closed_df.empty:
+        raise ValueError("Cannot export empty wide_closed_df.")
+    if asof_wide_df.empty:
+        raise ValueError("Cannot export empty asof_wide_df.")
     if lineage_df.empty:
         raise ValueError("Cannot export empty lineage_df.")
 
@@ -80,27 +84,35 @@ def export_datasets(
     long_csv = output_dir / "macro_indicators_long.csv"
     long_parquet = output_dir / "macro_indicators_long.parquet"
     wide_csv = output_dir / "macro_features_wide.csv"
+    asof_csv = output_dir / "macro_features_asof_wide.csv"
+    live_csv = output_dir / "macro_features_live_snapshot.csv"
     lineage_csv = output_dir / "macro_feature_lineage.csv"
 
     _atomic_write_csv(long_df, long_csv)
     _atomic_write_parquet(long_df, long_parquet)
-    _atomic_write_csv(wide_df, wide_csv)
+    _atomic_write_csv(wide_closed_df, wide_csv)
+    _atomic_write_csv(asof_wide_df, asof_csv)
     _atomic_write_csv(lineage_df, lineage_csv)
 
-    logger.info(
-        "Exported datasets -> %s (%d rows), %s, %s (%d rows x %d cols), %s (%d features)",
-        long_csv.name,
-        len(long_df),
-        long_parquet.name,
-        wide_csv.name,
-        len(wide_df),
-        len(wide_df.columns),
-        lineage_csv.name,
-        len(lineage_df),
-    )
-    return {
+    exported: dict[str, Path] = {
         "long_csv": long_csv,
         "long_parquet": long_parquet,
         "wide_csv": wide_csv,
+        "asof_wide_csv": asof_csv,
         "lineage_csv": lineage_csv,
     }
+    if not wide_live_df.empty:
+        _atomic_write_csv(wide_live_df, live_csv)
+        exported["live_snapshot_csv"] = live_csv
+
+    logger.info(
+        "Exported datasets -> long=%d rows, wide_closed=%dx%d, asof_wide=%dx%d, live=%d rows, lineage=%d features",
+        len(long_df),
+        len(wide_closed_df),
+        len(wide_closed_df.columns),
+        len(asof_wide_df),
+        len(asof_wide_df.columns),
+        len(wide_live_df),
+        len(lineage_df),
+    )
+    return exported

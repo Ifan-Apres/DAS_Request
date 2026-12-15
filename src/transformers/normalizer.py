@@ -218,12 +218,15 @@ def parse_indonesian_date(raw: Any) -> date | None:
     if m_slash:
         return date(int(m_slash.group(3)), int(m_slash.group(2)), int(m_slash.group(1)))
 
-    # DD Month YYYY or DD-Month-YYYY
-    m_dmy = re.match(r"^(\d{1,2})[\s\-]+([A-Za-z]+)[\s\-]+(\d{4})$", s)
+    # DD Month YYYY or DD-Month-YYYY (4-digit or 2-digit year e.g. '4-JAN-16')
+    m_dmy = re.match(r"^(\d{1,2})[\s\-]+([A-Za-z]+)[\s\-]+(\d{2,4})$", s)
     if m_dmy:
         month_num = parse_month_name(m_dmy.group(2))
         if month_num:
-            return date(int(m_dmy.group(3)), month_num, int(m_dmy.group(1)))
+            yr_raw = int(m_dmy.group(3))
+            if len(m_dmy.group(3)) == 2:
+                yr_raw = (2000 + yr_raw) if yr_raw <= 50 else (1900 + yr_raw)
+            return date(yr_raw, month_num, int(m_dmy.group(1)))
 
     # Month DD, YYYY
     m_mdy = re.match(r"^([A-Za-z]+)[\s,]+(\d{1,2})[\s,]+(\d{4})$", s)

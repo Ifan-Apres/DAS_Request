@@ -25,7 +25,9 @@ DAS_Request/
 │   └── processed/
 │       ├── macro_indicators_long.csv      # Canonical Long Time-Series (fact_macro_economic_indicators)
 │       ├── macro_indicators_long.parquet  # PyArrow Parquet equivalent
-│       ├── macro_features_wide.csv        # Monthly Wide Matrix + FFill + 3M/6M/YoY deltas + Source URL/API
+│       ├── macro_features_wide.csv        # Closed-Month Wide Matrix (observation_period aligned, < current month)
+│       ├── macro_features_asof_wide.csv   # Point-in-Time As-Of Wide Matrix (release_date <= as_of_date, zero leakage)
+│       ├── macro_features_live_snapshot.csv # Current unfinished month live/nowcast snapshot
 │       └── macro_feature_lineage.csv      # Feature-level audit catalog (source_url & api_endpoint per feature)
 ├── scripts/
 │   └── discover_bps_vars.py      # BPS WebAPI v1 discovery & verification tool
@@ -102,25 +104,25 @@ python main.py --source all --lookback-years 10 --refresh-raw
 
 > **Anti-Leakage Rule (`release_date`)**: Backtesting pipelines MUST filter by `release_date <= scoring_cutoff_date` (not `period_end_date`) to eliminate look-ahead bias from reporting lags (e.g., Q4 GDP released ~36 days after quarter-end, TPT ~65 days after February/August).
 
-### 2. `macro_features_wide.csv`
+### 2. `macro_features_wide.csv`, `macro_features_asof_wide.csv`, & `macro_features_live_snapshot.csv`
 
-Monthly aligned feature matrix (`YYYY-MM`):
-- **Metadata columns**: `observation_period`, `period_end_date`, `as_of_max_release_date`
-- **Base level columns (`<INDICATOR_CODE>`)**:
-  - Monthly indicators remain on native monthly timestamps.
-  - Quarterly indicators (`BPS_GDP_*`, `BI_PMI_MANUFACTURING`) are forward-filled up to 3 months (`limit=3`).
-  - Semiannual indicators (`BPS_UNEMPLOYMENT_TPT`) are forward-filled up to 6 months (`limit=6`).
+- **`macro_features_wide.csv` (Closed Months Only)**: Monthly calendar-aligned feature matrix (`observation_period < current_month`) for macro trend inspection & scenario stress testing.
+- **`macro_features_asof_wide.csv` (Point-in-Time / Anti-Leakage Training Table)**: Indexed by `as_of_month` & `as_of_date` (month-end). Every cell strictly pulls the latest observation where **`release_date <= as_of_date`** (with staleness caps: 95d monthly, 185d quarterly, 275d semiannual). Use this table for **Application Risk Scoring** and **Collection Scoring** training joins to guarantee zero look-ahead bias.
+- **`macro_features_live_snapshot.csv`**: Isolates the current unfinished calendar month (`>= current_month`) as a live/nowcast snapshot so intra-month prints do not contaminate historical training rows.
 - **Derived feature columns per indicator**:
   - `<INDICATOR_CODE>__delta_3m`: 3-month absolute change (`series.diff(3)`).
   - `<INDICATOR_CODE>__delta_6m`: 6-month absolute change (`series.diff(6)`).
-  - `<INDICATOR_CODE>__yoy_chg`: 12-month YoY `%` growth for positive stock/flow indicators (`BI_JISDOR_USD_IDR`, `BI_FX_RESERVES_USD`, `BPS_GDP_CONSTANT_IDR`, `BPS_EXPORT_TOTAL_USD`, `BPS_IMPORT_TOTAL_USD`, `KEMENKEU_APBN_REVENUE_IDR`, `KEMENKEU_APBN_EXPENDITURE_IDR`), and 12-month point difference (`series.diff(12)`) for rates, indices, growth rates, and signed balances (`BPS_TRADE_BALANCE_USD`, `KEMENKEU_APBN_BALANCE_IDR`).
+  - `<INDICATOR_CODE>__yoy_pct`: 12-month YoY `%` growth (`pct_change(12) * 100`) for positive stock/flow indicators (`BI_JISDOR_USD_IDR`, `BI_FX_RESERVES_USD`, `BPS_GDP_CONSTANT_IDR`, `BPS_EXPORT_TOTAL_USD`, `BPS_IMPORT_TOTAL_USD`, `KEMENKEU_APBN_REVENUE_IDR`, `KEMENKEU_APBN_EXPENDITURE_IDR`).
+  - `<INDICATOR_CODE>__yoy_diff`: 12-month absolute point difference (`diff(12)`) for rates, indices, growth rates, and signed balances (`BI_RATE`, `BPS_TRADE_BALANCE_USD`, `KEMENKEU_APBN_BALANCE_IDR`, `BPS_INFLATION_*`, `BPS_GDP_GROWTH_*`, `BPS_UNEMPLOYMENT_TPT`, `BPS_NTP_INDEX`, `BI_PMI_MANUFACTURING`, `BI_CONSUMER_CONFIDENCE_IKK`, `KEMENKEU_SBN_10Y_YIELD`).
 - **Provenance columns per indicator**:
-  - `<INDICATOR_CODE>__source_url`: Source web address for each observation period.
-  - `<INDICATOR_CODE>__api_endpoint`: Exact API/download URL used for each observation period.
+  - `<INDICATOR_CODE>__source_url` and `<INDICATOR_CODE>__api_endpoint`: Populated strictly on rows where the indicator has an observed/as-of value (empty string when `NaN`).
+- **Historical Reconstruction Notes**:
+  - `BPS_INFLATION_YOY` (`2016-01`–`2023-12`) is reconstructed via rolling 12-month compounding of official `BPS_INFLATION_MTM` (`var_id=1`) to bridge the `2022=100` base-year break seamlessly.
+  - `BPS_TRADE_BALANCE_USD` (`2016-01`–`2020-12`) is computed directly from `BPS_EXPORT_TOTAL_USD - BPS_IMPORT_TOTAL_USD` (`var_id=196 - var_id=497`) to eliminate BPS's pre-2021 Billion-USD rounding artifact.
 
 ### 3. `macro_feature_lineage.csv`
 
-Feature-level data lineage table containing 1 row per numeric feature column in `macro_features_wide.csv` (`base`, `delta_3m`, `delta_6m`, `yoy_chg`), documenting `source_agency`, primary `source_url`, primary `api_endpoint`, `observed_source_urls`, `observed_api_endpoints`, period coverage, and non-null count.
+Feature-level data lineage table containing 1 row per numeric feature column (`base`, `delta_3m`, `delta_6m`, `yoy_pct`, `yoy_diff`), documenting `source_agency`, primary `source_url`, primary `api_endpoint`, `observed_source_urls`, `observed_api_endpoints`, period coverage, and non-null count.
 
 ### 4. Configured Indicators (`config/indicators.yaml`)
 

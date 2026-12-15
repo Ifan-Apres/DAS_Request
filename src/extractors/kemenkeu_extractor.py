@@ -229,8 +229,9 @@ def _extract_apbn_sdds(
             continue
 
         p_str = str(p_cell).strip()
-        if p_str.isdigit() and 1990 <= int(p_str) <= 2050:
-            current_year = int(p_str)
+        m_yr = re.match(r"^(19\d{2}|20\d{2})\b", p_str)
+        if m_yr:
+            current_year = int(m_yr.group(1))
             continue
 
         month_num = parse_month_name(p_str)
