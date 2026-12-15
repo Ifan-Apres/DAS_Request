@@ -106,6 +106,18 @@ Follows official BPS/BI publication dates (Day 1–2 `12:30 WIB` Inflasi & NTP, 
 ```
 For cloud automation, `.github/workflows/scheduled_etl.yml` runs the same schedule on GitHub Actions using the `BPS_API_KEY` repository secret. Every run writes `data/processed/etl_freshness_report.json` to flag silent drops (`ROW_COUNT_DROP`) or stale feeds (`STALE_INDICATOR`).
 
+### 5. Dual-Mode Analytics SDK, Infographic & Big Data Handover
+- **Local Impala-Dialect SQL & Point-in-Time Join (`src/macro_sdk.py`)**:
+  ```python
+  from src.macro_sdk import query_macro_sql, as_of_join_portfolio
+
+  df_macro = query_macro_sql("SELECT as_of_month, BI_RATE, BPS_INFLATION_YOY FROM edl_external.macro_features_asof_wide")
+  df_model = as_of_join_portfolio(df_kredit, date_col="application_date")
+  ```
+- **Quickstart Notebook**: Open [`notebooks/01_bsi_analytics_quickstart.ipynb`](notebooks/01_bsi_analytics_quickstart.ipynb) for an executed 1,000-application BSI sensitivity walkthrough.
+- **Infographic (HTML + 1-Page A4 PDF)**: Run `python scripts/build_infographic.py` to regenerate [`reports/bsi_macro_release_infographic.html`](reports/bsi_macro_release_infographic.html) and [`reports/bsi_macro_release_infographic.pdf`](reports/bsi_macro_release_infographic.pdf).
+- **Big Data / Impala Handover**: Execute [`sql/ddl_impala_edl_external.sql`](sql/ddl_impala_edl_external.sql) following [`docs/HANDOVER_IMPALA_INGESTION.md`](docs/HANDOVER_IMPALA_INGESTION.md) once HDFS/Impala cluster access is active.
+
 ---
 
 ## Data Dictionary
