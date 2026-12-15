@@ -23,6 +23,15 @@ DAS_Request/
 ├── config/
 │   ├── bps_indicators.json       # Verified BPS WebAPI var_id, vervar_id, turvar_id, th_codes (24 vars)
 │   └── indicators.yaml           # Centralized indicator metadata registry (26 indicators)
+├── docs/
+│   └── HANDOVER_IMPALA_INGESTION.md # 1-page Data Engineering handover guide for HDFS/Impala
+├── notebooks/
+│   └── 01_bsi_analytics_quickstart.ipynb # Dual-mode SQL + synthetic portfolio As-Of sensitivity quickstart
+├── reports/
+│   ├── bsi_macro_release_infographic.html # Print-ready A4 Dual-Mode executive infographic
+│   └── bsi_macro_release_infographic.pdf  # Auto-exported 1-page A4 PDF release sheet
+├── sql/
+│   └── ddl_impala_edl_external.sql # Apache Impala CREATE EXTERNAL TABLE DDLs & validation queries
 ├── data/
 │   ├── raw/                      # Cached raw API/Excel/HTML payloads (by agency)
 │   └── processed/
@@ -38,6 +47,7 @@ DAS_Request/
 │   ├── run_scheduled_etl.ps1     # Windows Task Scheduler runner aligned to BPS/BI release calendar
 │   └── sync_onedrive.ps1         # Optional manual OneDrive copy helper (excludes .git & secrets)
 ├── src/
+│   ├── macro_sdk.py              # Dual-Mode Analytics SDK (query_macro_sql & as_of_join_portfolio)
 │   ├── extractors/
 │   │   ├── http_utils.py         # Browser session, polite throttling, 429/5xx exponential backoff
 │   │   ├── bps_extractor.py      # BPS WebAPI v1 extractor

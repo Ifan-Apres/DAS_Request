@@ -1,18 +1,19 @@
-"""Generate an A4 print-ready HTML infographic from processed DAS_Request macro datasets.
+"""Generate an A4 print-ready HTML & 1-page PDF infographic from DAS_Request datasets.
 
-Reads live outputs from `data/processed/` (never hardcoded numbers) and renders
-`reports/bsi_macro_release_infographic.html` with inline SVG charts ready for
-browser Print -> Save as PDF.
+Reads live outputs from `data/processed/` (never hardcoded numbers), renders
+`reports/bsi_macro_release_infographic.html`, and auto-exports a strictly
+1-page A4 PDF (`reports/bsi_macro_release_infographic.pdf`) via headless Chrome/Edge.
 """
 
 from __future__ import annotations
 
 import html
 import json
+import subprocess
 from pathlib import Path
-from typing import Any
 
 import pandas as pd
+from pypdf import PdfReader
 
 
 def fmt_id(val: float | None, decimals: int = 2, prefix: str = "", suffix: str = "") -> str:
@@ -31,16 +32,16 @@ def build_svg_coverage_bars(wide_df: pd.DataFrame) -> str:
     """Render horizontal coverage bars in BSI Teal & Gold."""
     total_months = len(wide_df)
     groups = [
-        ("Moneter & Kurs (BI-Rate, JISDOR, Cadangan Devisa)", "BI_RATE", "100% (2016–2026)", "teal"),
-        ("Fiskal APBN & Perdagangan (Ekspor, Impor, Neraca)", "BPS_EXPORT_TOTAL_USD", "99,2% (2016–2026)", "teal"),
-        ("PDB & Produksi Industri (Seri 2010 & IBS)", "BPS_GDP_GROWTH_YOY", "98,5% (Q1'16–Q3'26)", "teal"),
-        ("Yield SBN 10 Tahun (OECD + ADB Snapshot)", "KEMENKEU_SBN_10Y_YIELD", "84,0% (Gap 2025)", "gold"),
-        ("Nilai Tukar Petani (NTP 2018=100)", "BPS_NTP_INDEX", "72,5% (2019–2026)", "teal"),
-        ("Inflasi Pangan & Transportasi (2022=100)", "BPS_INFLATION_FOOD_YOY", "26,7% (2024–2026)", "gold"),
-        ("Indeks Keyakinan Konsumen (IKK BI Native)", "BI_CONSUMER_CONFIDENCE_IKK", "2,3% (Sep–Nov '26)", "gold"),
+        ("Moneter & Kurs (BI-Rate, JISDOR, Cadangan Devisa)", "BI_RATE", "teal"),
+        ("Fiskal APBN & Perdagangan (Ekspor, Impor, Neraca)", "BPS_EXPORT_TOTAL_USD", "teal"),
+        ("PDB & Produksi Industri (Seri 2010 & IBS)", "BPS_GDP_GROWTH_YOY", "teal"),
+        ("Yield SBN 10 Tahun (OECD + ADB Snapshot)", "KEMENKEU_SBN_10Y_YIELD", "gold"),
+        ("Nilai Tukar Petani (NTP 2018=100)", "BPS_NTP_INDEX", "teal"),
+        ("Inflasi Pangan & Transportasi (2022=100)", "BPS_INFLATION_FOOD_YOY", "gold"),
+        ("Indeks Keyakinan Konsumen (IKK BI Native)", "BI_CONSUMER_CONFIDENCE_IKK", "gold"),
     ]
     rows_html: list[str] = []
-    for label, col, note, color_cls in groups:
+    for label, col, color_cls in groups:
         nn = int(wide_df[col].notna().sum()) if col in wide_df.columns else 0
         pct = round(100.0 * nn / total_months, 1) if total_months else 0.0
         fill_color = "#00A39D" if color_cls == "teal" else "#E59819"
@@ -72,8 +73,8 @@ def build_svg_trend_chart(wide_df: pd.DataFrame) -> str:
         ("BPS_INFLATION_FOOD_YOY", "Inflasi Pangan YoY (%)", "#E59819"),
     ]
 
-    width, height = 430, 155
-    pad_l, pad_r, pad_t, pad_b = 30, 42, 14, 24
+    width, height = 430, 146
+    pad_l, pad_r, pad_t, pad_b = 30, 42, 14, 22
     plot_w = width - pad_l - pad_r
     plot_h = height - pad_t - pad_b
 
@@ -104,7 +105,7 @@ def build_svg_trend_chart(wide_df: pd.DataFrame) -> str:
             xx = x_pos(idx)
             lbl = per[:4] if per.endswith("-01") else per[2:]
             x_ticks.append(
-                f'<text x="{xx:.1f}" y="{height - 7}" text-anchor="middle" font-size="8.5" fill="#64748B">{lbl}</text>'
+                f'<text x="{xx:.1f}" y="{height - 6}" text-anchor="middle" font-size="8.5" fill="#64748B">{lbl}</text>'
             )
 
     paths: list[str] = []
@@ -151,7 +152,7 @@ def build_svg_trend_chart(wide_df: pd.DataFrame) -> str:
 
 
 def build_latest_table_rows(long_df: pd.DataFrame, wide_df: pd.DataFrame) -> str:
-    """Build compact table rows for 7 high-impact BSI macro indicators."""
+    """Build compact table rows for 8 high-impact BSI macro indicators."""
     specs = [
         ("BI_RATE", "BI-Rate (Kebijakan)", 2, "%", False),
         ("KEMENKEU_SBN_10Y_YIELD", "Yield SBN 10 Tahun", 2, "%", False),
@@ -200,11 +201,38 @@ def build_latest_table_rows(long_df: pd.DataFrame, wide_df: pd.DataFrame) -> str
     return "\n".join(rows)
 
 
+def render_pdf_headless(html_path: Path, pdf_path: Path) -> None:
+    """Render HTML to strictly A4 PDF using headless Chrome or Edge."""
+    browser_candidates = [
+        Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
+        Path(r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"),
+        Path(r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"),
+        Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"),
+    ]
+    browser_exe = next((p for p in browser_candidates if p.exists()), None)
+    if browser_exe is None:
+        raise FileNotFoundError("No Chrome or Edge executable found for headless PDF export.")
+
+    file_uri = html_path.resolve().as_uri()
+    cmd = [
+        str(browser_exe),
+        "--headless=new",
+        "--disable-gpu",
+        "--no-pdf-header-footer",
+        f"--print-to-pdf={pdf_path.resolve()}",
+        file_uri,
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=45, check=False)
+    if proc.returncode != 0 or not pdf_path.exists():
+        raise RuntimeError(f"PDF export failed (rc={proc.returncode}): {proc.stderr}")
+
+
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[1]
     proc = repo_root / "data" / "processed"
-    out_path = repo_root / "reports" / "bsi_macro_release_infographic.html"
-    out_path.parent.mkdir(parents=True, exist_ok=True)
+    html_path = repo_root / "reports" / "bsi_macro_release_infographic.html"
+    pdf_path = repo_root / "reports" / "bsi_macro_release_infographic.pdf"
+    html_path.parent.mkdir(parents=True, exist_ok=True)
 
     long_df = pd.read_csv(proc / "macro_indicators_long.csv")
     wide_df = pd.read_csv(proc / "macro_features_wide.csv")
@@ -222,7 +250,6 @@ def main() -> int:
     min_m = str(asof_df["as_of_month"].min())
     max_m = str(asof_df["as_of_month"].max())
 
-    # Dynamic callout highlights
     def _latest(code: str) -> float:
         return float(long_df[long_df["indicator_code"] == code].sort_values("period_end_date").iloc[-1]["value"])
 
@@ -242,11 +269,11 @@ def main() -> int:
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DAS_Request — Macroeconomic Data Release (BSI)</title>
+<title>DAS_Request — Dual-Mode Macroeconomic Release (BSI)</title>
 <style>
   @page {{
     size: A4 portrait;
-    margin: 7mm 8mm;
+    margin: 6mm 7.5mm;
   }}
   * {{
     box-sizing: border-box;
@@ -259,7 +286,7 @@ def main() -> int:
     color: #1E293B;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
-    line-height: 1.35;
+    line-height: 1.32;
   }}
   .toolbar {{
     max-width: 210mm;
@@ -281,10 +308,9 @@ def main() -> int:
   .btn-print:hover {{ background: #094542; }}
   .page {{
     width: 210mm;
-    min-height: 292mm;
     margin: 0 auto 14px auto;
     background: #FFFFFF;
-    padding: 8mm 10mm;
+    padding: 6.5mm 9mm;
     box-shadow: 0 4px 20px rgba(15, 23, 42, 0.10);
   }}
   @media print {{
@@ -292,11 +318,36 @@ def main() -> int:
     .no-print {{ display: none !important; }}
     .page {{
       width: 100%;
-      min-height: auto;
       margin: 0;
       padding: 0;
       box-shadow: none;
     }}
+  }}
+
+  /* Dual-Mode Status Strip */
+  .stage-strip {{
+    display: flex;
+    gap: 6px;
+    margin-bottom: 5px;
+    flex-wrap: wrap;
+  }}
+  .stage-pill {{
+    font-size: 7px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }}
+  .stage-1 {{
+    background: #CCFBF1;
+    color: #0F766E;
+    border: 1px solid #5EEAD4;
+  }}
+  .stage-2 {{
+    background: #FEF3C7;
+    color: #B45309;
+    border: 1px solid #FCD34D;
   }}
 
   /* Header */
@@ -305,28 +356,28 @@ def main() -> int:
     justify-content: space-between;
     align-items: flex-start;
     border-bottom: 1.5px solid #CBD5E1;
-    padding-bottom: 9px;
-    margin-bottom: 10px;
+    padding-bottom: 7px;
+    margin-bottom: 8px;
   }}
   .kicker {{
-    font-size: 8px;
+    font-size: 7.8px;
     font-weight: 700;
-    letter-spacing: 0.9px;
+    letter-spacing: 0.8px;
     color: #00A39D;
     text-transform: uppercase;
-    margin-bottom: 3px;
+    margin-bottom: 2px;
   }}
   .title {{
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 19px;
+    font-size: 18px;
     font-weight: 700;
     color: #0F172A;
-    line-height: 1.18;
-    margin-bottom: 4px;
+    line-height: 1.15;
+    margin-bottom: 3px;
     max-width: 155mm;
   }}
   .subtitle {{
-    font-size: 9.2px;
+    font-size: 8.8px;
     color: #475569;
     max-width: 158mm;
   }}
@@ -356,29 +407,29 @@ def main() -> int:
   .kpi-grid {{
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    margin-bottom: 11px;
+    gap: 7px;
+    margin-bottom: 9px;
   }}
   .kpi-card {{
     background: #F8FAFC;
     border: 1px solid #E2E8F0;
     border-radius: 6px;
-    padding: 8px 10px;
+    padding: 7px 9px;
   }}
   .kpi-val {{
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 800;
     color: #0D5C58;
     line-height: 1.1;
   }}
   .kpi-label {{
-    font-size: 8.5px;
+    font-size: 8.2px;
     font-weight: 700;
     color: #334155;
     margin-top: 2px;
   }}
   .kpi-sub {{
-    font-size: 7.5px;
+    font-size: 7.2px;
     color: #64748B;
     margin-top: 1px;
   }}
@@ -387,42 +438,42 @@ def main() -> int:
   .main-grid {{
     display: grid;
     grid-template-columns: 1.05fr 1fr;
-    gap: 12px;
-    margin-bottom: 10px;
+    gap: 11px;
+    margin-bottom: 8px;
   }}
   .section-hdr {{
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     border-bottom: 1px solid #E2E8F0;
-    padding-bottom: 3px;
-    margin-bottom: 7px;
+    padding-bottom: 2.5px;
+    margin-bottom: 6px;
   }}
   .section-title {{
-    font-size: 8.8px;
+    font-size: 8.5px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     color: #0F172A;
   }}
   .section-note {{
-    font-size: 7.3px;
+    font-size: 7.1px;
     color: #64748B;
   }}
 
   /* Coverage Bars */
-  .bar-row {{ margin-bottom: 6.5px; }}
+  .bar-row {{ margin-bottom: 5.5px; }}
   .bar-label-line {{
     display: flex;
     justify-content: space-between;
-    font-size: 8px;
-    margin-bottom: 2px;
+    font-size: 7.8px;
+    margin-bottom: 1.8px;
   }}
   .bar-name {{ color: #1E293B; font-weight: 600; }}
   .bar-val {{ color: #475569; font-weight: 700; font-variant-numeric: tabular-nums; }}
   .bar-track {{
     width: 100%;
-    height: 7px;
+    height: 6.5px;
     background: #E2E8F0;
     border-radius: 4px;
     overflow: hidden;
@@ -438,20 +489,20 @@ def main() -> int:
     border: 1px solid #FDE68A;
     border-left: 3.5px solid #E59819;
     border-radius: 5px;
-    padding: 7px 9px;
-    margin-top: 8px;
+    padding: 6px 8px;
+    margin-top: 7px;
   }}
   .callout-title {{
-    font-size: 8px;
+    font-size: 7.8px;
     font-weight: 800;
     color: #B45309;
     text-transform: uppercase;
-    margin-bottom: 3px;
+    margin-bottom: 2px;
   }}
   .callout-text {{
-    font-size: 7.8px;
+    font-size: 7.5px;
     color: #451A03;
-    line-height: 1.38;
+    line-height: 1.34;
   }}
 
   /* Trend Box & Table */
@@ -459,32 +510,32 @@ def main() -> int:
     background: #F8FAFC;
     border: 1px solid #E2E8F0;
     border-radius: 6px;
-    padding: 6px 8px 3px 8px;
-    margin-bottom: 8px;
+    padding: 5px 7px 2px 7px;
+    margin-bottom: 7px;
   }}
   table.macro-tbl {{
     width: 100%;
     border-collapse: collapse;
-    font-size: 7.8px;
+    font-size: 7.6px;
   }}
   table.macro-tbl th {{
     text-align: left;
-    font-size: 7px;
+    font-size: 6.8px;
     text-transform: uppercase;
     color: #64748B;
     border-bottom: 1px solid #CBD5E1;
-    padding: 3px 3px;
+    padding: 2.5px 3px;
   }}
   table.macro-tbl th.num, table.macro-tbl td.td-val, table.macro-tbl td.td-num {{
     text-align: right;
     font-variant-numeric: tabular-nums;
   }}
   table.macro-tbl td {{
-    padding: 3.2px 3px;
+    padding: 2.8px 3px;
     border-bottom: 1px solid #F1F5F9;
   }}
   .td-name {{ font-weight: 600; color: #0F172A; }}
-  .td-per {{ color: #64748B; font-size: 7.3px; }}
+  .td-per {{ color: #64748B; font-size: 7.1px; }}
   .td-val {{ font-weight: 700; color: #0D5C58; }}
   .td-num {{ color: #334155; }}
 
@@ -492,21 +543,21 @@ def main() -> int:
   .usecase-grid {{
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
+    gap: 9px;
     border-top: 1px solid #E2E8F0;
-    padding-top: 8px;
-    margin-bottom: 10px;
+    padding-top: 6.5px;
+    margin-bottom: 8px;
   }}
   .uc-title {{
-    font-size: 8.2px;
+    font-size: 8px;
     font-weight: 700;
     color: #0D5C58;
-    margin-bottom: 2px;
+    margin-bottom: 1.5px;
   }}
   .uc-desc {{
-    font-size: 7.5px;
+    font-size: 7.3px;
     color: #475569;
-    line-height: 1.32;
+    line-height: 1.3;
   }}
 
   /* Dark Teal Access Panel */
@@ -514,22 +565,22 @@ def main() -> int:
     background: #0F4C4A;
     color: #F8FAFC;
     border-radius: 7px;
-    padding: 10px 12px;
-    margin-bottom: 8px;
+    padding: 8.5px 11px;
+    margin-bottom: 6px;
   }}
   .access-hdr {{
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    margin-bottom: 7px;
+    margin-bottom: 6px;
   }}
   .access-title {{
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
     color: #FFFFFF;
   }}
   .access-sub {{
-    font-size: 7.6px;
+    font-size: 7.4px;
     color: #CBD5E1;
     margin-top: 1px;
   }}
@@ -537,22 +588,22 @@ def main() -> int:
     background: #E59819;
     color: #1E293B;
     font-family: Consolas, monospace;
-    font-size: 8px;
+    font-size: 7.6px;
     font-weight: 700;
-    padding: 3px 8px;
+    padding: 2.5px 7px;
     border-radius: 4px;
   }}
   .file-list {{
     display: grid;
     grid-template-columns: 1fr;
-    gap: 3px;
-    margin-bottom: 7px;
+    gap: 2.5px;
+    margin-bottom: 6px;
   }}
   .file-row {{
     display: grid;
-    grid-template-columns: 56mm 1fr;
-    gap: 8px;
-    font-size: 7.6px;
+    grid-template-columns: 58mm 1fr;
+    gap: 7px;
+    font-size: 7.4px;
     align-items: baseline;
   }}
   .file-name {{
@@ -566,21 +617,21 @@ def main() -> int:
     background: #083331;
     border: 1px solid #1E6B66;
     border-radius: 5px;
-    padding: 6px 9px;
+    padding: 5.5px 8px;
   }}
   .code-hdr {{
-    font-size: 7px;
+    font-size: 6.8px;
     text-transform: uppercase;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.5px;
     color: #FDE68A;
     font-weight: 700;
-    margin-bottom: 3px;
+    margin-bottom: 2.5px;
   }}
   pre.code {{
     font-family: Consolas, "Courier New", monospace;
-    font-size: 7.3px;
+    font-size: 7.1px;
     color: #E2E8F0;
-    line-height: 1.38;
+    line-height: 1.35;
     white-space: pre-wrap;
   }}
 
@@ -588,10 +639,11 @@ def main() -> int:
   .footer {{
     display: flex;
     justify-content: space-between;
-    font-size: 7.2px;
+    align-items: center;
+    font-size: 7px;
     color: #64748B;
     border-top: 1px solid #E2E8F0;
-    padding-top: 5px;
+    padding-top: 4px;
   }}
   .footer strong {{ color: #0D5C58; }}
 </style>
@@ -605,9 +657,13 @@ def main() -> int:
     <!-- Header -->
     <div class="header">
       <div>
+        <div class="stage-strip">
+          <span class="stage-pill stage-1">STAGE 1: PARQUET/CSV READY (LOCAL SQL/PYTHON)</span>
+          <span class="stage-pill stage-2">STAGE 2: IMPALA DDL READY (edl_external.macro_*)</span>
+        </div>
         <div class="kicker">MACRO DATA ENGINEERING RELEASE • BPS, BI/BIS &amp; KEMENKEU • PERIODE {html.escape(min_m)} S.D. {html.escape(max_m)}</div>
-        <h1 class="title">Dataset Makroekonomi Nasional ({n_ind} Indikator) Siap Pakai untuk Risk Scoring &amp; Stress Testing BSI</h1>
-        <p class="subtitle">Diekstraksi otomatis dari sumber resmi BPS WebAPI, Bank Indonesia (SDDS/Laporan), BIS Statistical API v2, dan Kemenkeu/OECD/ADB. Tersedia dalam format lokal <strong>Parquet &amp; CSV (Point-in-Time As-Of)</strong> dan siap di-ingest ke <strong>Big Data / Impala</strong> saat akses tersedia.</p>
+        <h1 class="title">Dual-Mode Dataset Makroekonomi ({n_ind} Indikator) untuk Risk Scoring &amp; Stress Testing BSI</h1>
+        <p class="subtitle">Siap dipakai hari ini lewat <strong>Local SQL &amp; Point-in-Time Python SDK</strong> (<code>src/macro_sdk.py</code>), sekaligus dilengkapi <strong>Impala DDL</strong> (<code>sql/ddl_impala_edl_external.sql</code>) untuk migrasi instan ke cluster Big Data BSI.</p>
       </div>
       <div class="bsi-badge">
         <div class="logo">BSI</div>
@@ -650,9 +706,9 @@ def main() -> int:
         {coverage_bars_html}
 
         <div class="callout">
-          <div class="callout-title">Implikasi Risiko BSI &amp; Kesiapan Integrasi Big Data</div>
+          <div class="callout-title">Implikasi Risiko BSI &amp; Arsitektur Dual-Mode</div>
           <p class="callout-text">
-            Tekanan suku bunga (<strong>BI-Rate {bi_rate}</strong>, <strong>SBN 10Y {sbn_10y}</strong>) &amp; kurs (<strong>{jisdor}</strong>) menuntut simulasi <em>margin compression</em> pada pembiayaan <em>fixed-margin</em> Murabahah, sementara inflasi pangan (<strong>{inf_food}</strong>) &amp; transportasi (<strong>{inf_trans}</strong>) menjadi <em>leading indicator</em> Collection Scoring ritel di tengah pertumbuhan PDB <strong>{gdp_yoy}</strong>. Seluruh output sudah berbentuk skema <strong>Parquet/CSV terstandar</strong>—siap dipakai lokal hari ini dan tinggal dipindah ke HDFS/Impala tanpa ubah skema.
+            Tekanan suku bunga (<strong>BI-Rate {bi_rate}</strong>, <strong>SBN 10Y {sbn_10y}</strong>) &amp; kurs (<strong>{jisdor}</strong>) menuntut simulasi <em>margin compression</em> pada portofolio <em>fixed-margin</em> Murabahah, sedangkan inflasi pangan (<strong>{inf_food}</strong>) &amp; transportasi (<strong>{inf_trans}</strong>) menjadi <em>early warning</em> Collection Scoring di tengah PDB <strong>{gdp_yoy}</strong>. Melalui <strong>Dual-Mode SDK</strong>, tim Risk dapat menjalankan SQL berdialek Impala hari ini sambil menunggu tiket ingest HDFS.
           </p>
         </div>
       </div>
@@ -692,7 +748,7 @@ def main() -> int:
     <div class="usecase-grid">
       <div>
         <div class="uc-title">1. Application Scoring</div>
-        <div class="uc-desc">Kalibrasi cutoff underwriting ritel &amp; UMKM berdasarkan siklus BI-Rate, TPT, dan NTP riil.</div>
+        <div class="uc-desc">Kalibrasi cutoff underwriting via <code>as_of_join_portfolio()</code> bebas look-ahead bias.</div>
       </div>
       <div>
         <div class="uc-title">2. Collection Scoring</div>
@@ -700,11 +756,11 @@ def main() -> int:
       </div>
       <div>
         <div class="uc-title">3. Stress Testing (PSAK 71)</div>
-        <div class="uc-desc">Simulasi guncangan suku bunga, SBN 10Y, kurs, &amp; PDB terhadap proyeksi ECL dan NPF.</div>
+        <div class="uc-desc">Simulasi guncangan BI-Rate, SBN 10Y, kurs, &amp; PDB terhadap proyeksi ECL dan NPF.</div>
       </div>
       <div>
-        <div class="uc-title">4. Audit Lineage OJK</div>
-        <div class="uc-desc">104 fitur terdokumentasi eksplisit dengan source_url, api_endpoint, dan release_date.</div>
+        <div class="uc-title">4. Handover Big Data DAS</div>
+        <div class="uc-desc">DDL siap eksekusi di <code>sql/ddl_impala_edl_external.sql</code> &amp; SOP di <code>docs/</code>.</div>
       </div>
     </div>
 
@@ -712,40 +768,50 @@ def main() -> int:
     <div class="access-panel">
       <div class="access-hdr">
         <div>
-          <div class="access-title">Akses Dataset Lokal &amp; Jalur Migrasi ke Big Data / Impala</div>
-          <div class="access-sub">Saat akses Impala belum tersedia, tim dapat langsung memakai file lokal <code>data/processed/</code> dengan skema identik target Hive/Impala.</div>
+          <div class="access-title">Dual-Mode Access: Local SQL SDK Hari Ini &rarr; Impala <code>edl_external.macro_*</code></div>
+          <div class="access-sub">Query SQL yang sama berjalan langsung di Python lokal (<code>src/macro_sdk.py</code>) dan siap dijalankan di Apache Impala setelah ingest HDFS.</div>
         </div>
-        <div class="pill-badge">data/processed/*.parquet | .csv</div>
+        <div class="pill-badge">edl_external.macro_*</div>
       </div>
 
       <div class="file-list">
-        <div class="file-row"><span class="file-name">macro_features_asof_wide.csv</span><span class="file-desc">Tabel training utama (131 bln &times; 158 kol) berbasis <code>release_date &le; as_of_date</code> — anti look-ahead bias.</span></div>
-        <div class="file-row"><span class="file-name">macro_features_wide.csv</span><span class="file-desc">Matriks kalender bulanan tutup buku (<code>2016-01</code>–<code>2026-11</code>) + delta 3M, 6M, &amp; <code>__yoy_pct</code> / <code>__yoy_diff</code>.</span></div>
-        <div class="file-row"><span class="file-name">macro_indicators_long.parquet</span><span class="file-desc">Tabel fakta canonical (2.277 baris) — siap langsung di-ingest ke Hive/Impala external table.</span></div>
-        <div class="file-row"><span class="file-name">macro_features_live_snapshot.csv</span><span class="file-desc">Snapshot bulan berjalan (<code>2026-12</code>) terpisah agar angka mid-month tidak mencemari data training.</span></div>
-        <div class="file-row"><span class="file-name">macro_feature_lineage.csv</span><span class="file-desc">Kamus audit 104 fitur berisi <code>source_url</code>, <code>api_endpoint</code>, dan frekuensi resmi per fitur.</span></div>
+        <div class="file-row"><span class="file-name">edl_external.macro_features_asof_wide</span><span class="file-desc">Tabel training utama (131 bln &times; 158 kol) berbasis <code>release_date &le; as_of_date</code>.</span></div>
+        <div class="file-row"><span class="file-name">edl_external.macro_features_wide</span><span class="file-desc">Matriks kalender tutup buku (<code>2016-01</code>–<code>2026-11</code>) + delta 3M, 6M, <code>__yoy_pct</code> / <code>__yoy_diff</code>.</span></div>
+        <div class="file-row"><span class="file-name">edl_external.macro_indicators_long</span><span class="file-desc">Tabel fakta canonical (2.277 baris Parquet) lengkap dengan <code>release_date</code> &amp; URL sumber.</span></div>
+        <div class="file-row"><span class="file-name">edl_external.macro_features_live_snapshot</span><span class="file-desc">Snapshot bulan berjalan (<code>2026-12</code>) terpisah dari data historis training.</span></div>
+        <div class="file-row"><span class="file-name">edl_external.macro_feature_lineage</span><span class="file-desc">Kamus audit 104 fitur numerik &amp; DDL/SOP di <code>sql/ddl_impala_edl_external.sql</code> + <code>docs/HANDOVER_IMPALA_INGESTION.md</code>.</span></div>
       </div>
 
       <div class="code-box">
-        <div class="code-hdr">Contoh Pemakaian Langsung di Python (Siap Diganti Query Impala Nanti)</div>
-        <pre class="code">import pandas as pd
-macro = pd.read_csv("data/processed/macro_features_asof_wide.csv")
-# Point-in-time join ke tabel pengajuan/koleksi kredit berdasarkan bulan scoring:
-df_model = df_kredit.merge(macro, left_on="scoring_month", right_on="as_of_month", how="left")</pre>
+        <div class="code-hdr">Contoh Pemakaian Dual-Mode SQL via src/macro_sdk.py (Syntax Identik Apache Impala)</div>
+        <pre class="code">from src.macro_sdk import query_macro_sql, as_of_join_portfolio
+df_macro = query_macro_sql('''
+    SELECT as_of_month, BI_RATE, BI_JISDOR_USD_IDR, BPS_INFLATION_YOY, BPS_GDP_GROWTH_YOY
+    FROM edl_external.macro_features_asof_wide WHERE as_of_month &gt;= '2024-01' ORDER BY as_of_month
+''')
+df_model = as_of_join_portfolio(df_kredit, date_col="application_date")  # Zero look-ahead bias</pre>
       </div>
     </div>
 
     <!-- Footer -->
     <div class="footer">
-      <span>Sumber: BPS WebAPI v1, Bank Indonesia (SDDS/Laporan), BIS Statistical API v2, OECD SDMX &amp; ADB &bull; Jadwal Cron Tgl 1–2, 5–6, 16</span>
+      <span>STAGE 1: PARQUET/CSV READY (LOCAL SQL/PYTHON) &bull; STAGE 2: IMPALA DDL READY (<code>edl_external.macro_*</code>) &bull; BPS, BI/BIS, OECD &amp; ADB</span>
       <span><strong>Data Management - DAS</strong></span>
     </div>
   </div>
 </body>
 </html>
 """
-    out_path.write_text(html_doc, encoding="utf-8")
-    print(f"Generated A4 infographic -> {out_path} ({out_path.stat().st_size / 1024:.1f} KB)")
+    html_path.write_text(html_doc, encoding="utf-8")
+    render_pdf_headless(html_path, pdf_path)
+
+    reader = PdfReader(str(pdf_path))
+    n_pages = len(reader.pages)
+    box = reader.pages[0].mediabox
+    print(f"Generated HTML -> {html_path} ({html_path.stat().st_size / 1024:.1f} KB)")
+    print(f"Generated PDF  -> {pdf_path} ({pdf_path.stat().st_size / 1024:.1f} KB, pages={n_pages}, size={float(box.width):.0f}x{float(box.height):.0f} pt)")
+    if n_pages != 1:
+        raise RuntimeError(f"Expected 1 A4 page, got {n_pages} pages! Tighten CSS spacing.")
     return 0
 
 
