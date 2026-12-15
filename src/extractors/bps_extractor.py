@@ -222,6 +222,21 @@ def extract_bps_indicators(
                 if val is None:
                     continue
 
+                # Upstream BPS bug guard: in var_id=89 (2021), BPS swapped vervar 1 (Index)
+                # and vervar 2 (Growth %). Auto-recover the Index when vervar 1 < 50 and vervar 2 >= 80.
+                if var_id in (88, 89) and vervar_id == "1" and float(val) < 50.0:
+                    alt_key = f"2{var_id}{turvar_id}{th_id}{tt_val}"
+                    alt_val = datacontent.get(alt_key)
+                    if alt_val is not None and float(alt_val) >= 80.0:
+                        logger.warning(
+                            "BPS var_id=%s %s had swapped vervar 1/2 (%s vs %s); auto-recovered Index.",
+                            var_id,
+                            obs_period,
+                            val,
+                            alt_val,
+                        )
+                        val = alt_val
+
                 end_dt = period_to_end_date(obs_period)
                 rel_dt = None
                 if last_update_dt and end_dt <= last_update_dt and (last_update_dt - end_dt).days <= 90:

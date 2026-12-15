@@ -210,6 +210,74 @@ indicators:
       vervar_id: 9999
       turvar_id: "0"
 
+  - indicator_code: BPS_INFLATION_TRANSPORT_YOY
+    indicator_name: "Inflasi Kelompok 06 Transportasi (YoY, 2022=100)"
+    category: inflation_transport
+    unit: "% (YoY)"
+    measure_type: yoy_pct
+    frequency: monthly
+    source_agency: BPS
+    release_lag_days: 2
+    source_url: "https://www.bps.go.id/id/statistics-table"
+    api_endpoint: "https://webapi.bps.go.id/v1/api/list/model/data/domain/0000/var/2255/th/{th_id}/key/{BPS_API_KEY}"
+    params:
+      bps_domain: inflasi
+      bps_key: inflasi_transportasi_yoy
+      var_id: 2255
+      vervar_id: 151
+      turvar_id: "1575"
+
+  - indicator_code: BPS_CPI_TRANSPORT_INDEX
+    indicator_name: "Indeks Harga Konsumen (IHK) Kelompok 06 Transportasi (2022=100)"
+    category: inflation_transport
+    unit: "Index (2022=100)"
+    measure_type: index
+    frequency: monthly
+    source_agency: BPS
+    release_lag_days: 2
+    source_url: "https://www.bps.go.id/id/statistics-table"
+    api_endpoint: "https://webapi.bps.go.id/v1/api/list/model/data/domain/0000/var/2217/th/{th_id}/key/{BPS_API_KEY}"
+    params:
+      bps_domain: inflasi
+      bps_key: ihk_transportasi
+      var_id: 2217
+      vervar_id: 151
+      turvar_id: "1575"
+
+  - indicator_code: BPS_INDUSTRIAL_PROD_MONTHLY
+    indicator_name: "Indeks Produksi Industri Besar dan Sedang (IBS) Bulanan (2010=100)"
+    category: manufacturing
+    unit: "Index (2010=100)"
+    measure_type: index
+    frequency: monthly
+    source_agency: BPS
+    release_lag_days: 35
+    source_url: "https://www.bps.go.id/id/statistics-table"
+    api_endpoint: "https://webapi.bps.go.id/v1/api/list/model/data/domain/0000/var/88/th/{th_id}/key/{BPS_API_KEY}"
+    params:
+      bps_domain: sektor_riil
+      bps_key: ibs_bulanan
+      var_id: 88
+      vervar_id: 1
+      turvar_id: "0"
+
+  - indicator_code: BPS_INDUSTRIAL_PROD_QUARTERLY
+    indicator_name: "Indeks Produksi Industri Besar dan Sedang (IBS) Triwulanan (2010=100)"
+    category: manufacturing
+    unit: "Index (2010=100)"
+    measure_type: index
+    frequency: quarterly
+    source_agency: BPS
+    release_lag_days: 40
+    source_url: "https://www.bps.go.id/id/statistics-table"
+    api_endpoint: "https://webapi.bps.go.id/v1/api/list/model/data/domain/0000/var/89/th/{th_id}/key/{BPS_API_KEY}"
+    params:
+      bps_domain: sektor_riil
+      bps_key: ibs_triwulanan
+      var_id: 89
+      vervar_id: 1
+      turvar_id: "0"
+
   # =========================================================================
   # 2. Bank Indonesia (BI) — SDDS Excel, BI Indicator Tables, & Reports
   # =========================================================================
@@ -222,10 +290,24 @@ indicators:
     source_agency: "Bank Indonesia"
     release_lag_days: 0
     source_url: "https://www.bi.go.id/id/statistik/indikator/bi-rate.aspx"
-    api_endpoint: "https://www.bi.go.id/id/statistik/sdds/default.aspx?id_file=14-010"
+    api_endpoint: "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/M.ID?startPeriod=2016-01&format=csv"
     params:
+      bis_url: "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/M.ID?startPeriod=2016-01&format=csv"
       sdds_url: "https://www.bi.go.id/id/statistik/sdds/default.aspx?id_file=14-010"
       web_url: "https://www.bi.go.id/id/statistik/indikator/bi-rate.aspx"
+
+  - indicator_code: BI_REER_INDEX
+    indicator_name: "Real Effective Exchange Rate (REER) Indonesia — Broad Basket (BIS)"
+    category: exchange_rate
+    unit: "Index (2020=100)"
+    measure_type: index
+    frequency: monthly
+    source_agency: "Bank Indonesia"
+    release_lag_days: 20
+    source_url: "https://data.bis.org/topics/EER"
+    api_endpoint: "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_EER/1.0/M.R.B.ID?startPeriod=2016-01&format=csv"
+    params:
+      bis_url: "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_EER/1.0/M.R.B.ID?startPeriod=2016-01&format=csv"
 
   - indicator_code: BI_JISDOR_USD_IDR
     indicator_name: "Kurs Referensi JISDOR / USD-IDR Spot (Akhir Bulan)"

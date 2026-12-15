@@ -1,0 +1,66 @@
+name: Scheduled Macroeconomic ETL (BPS, BI/BIS, Kemenkeu)
+
+on:
+  schedule:
+    # 12:30 WIB (05:30 UTC) on days 1-2: BPS Inflasi & NTP + BI/BIS
+    - cron: "30 5 1,2 * *"
+    # 13:00 WIB (06:00 UTC) on days 5-6 of Feb, May, Aug, Nov: BPS PDB & TPT
+    - cron: "0 6 5,6 2,5,8,11 *"
+    # 14:00 WIB (07:00 UTC) on day 16: BPS Ekspor-Impor, Neraca Dagang, IBS & APBN
+    - cron: "0 7 16 * *"
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "Target source agency"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - bps
+          - bi
+          - kemenkeu
+      lookback_years:
+        description: "Lookback years"
+        required: true
+        default: "10"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  run-etl:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Macroeconomic ETL Pipeline
+        env:
+          BPS_API_KEY: ${{ secrets.BPS_API_KEY }}
+        run: |
+          SOURCE="${{ github.event.inputs.source || 'all' }}"
+          LOOKBACK="${{ github.event.inputs.lookback_years || '10' }}"
+          python main.py --source "$SOURCE" --lookback-years "$LOOKBACK" --refresh-raw
+
+      - name: Commit updated processed datasets if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/processed/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(data): scheduled macroeconomic dataset refresh ($(date -u +'%Y-%m-%d'))"
+            git push
+          else
+            echo "No dataset changes to commit."
+          fi

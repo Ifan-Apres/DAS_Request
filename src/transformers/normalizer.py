@@ -343,8 +343,12 @@ def normalize_records(
         return pd.DataFrame(columns=list(LONG_COLUMNS))
 
     df = pd.DataFrame(validated, columns=list(LONG_COLUMNS))
-    # Sort so later/more authoritative overlays win if exact period appears in both SDDS and live page
-    df["_priority"] = df["source_detail"].astype(str).str.contains("live|overlay|adb", case=False).astype(int)
+    # Priority order on duplicate (indicator_code, observation_period):
+    # 0 = SDDS/secondary fallback, 1 = structured REST API (BIS/OECD), 2 = live overlay (BI/ADB)
+    sd = df["source_detail"].astype(str)
+    df["_priority"] = 0
+    df.loc[sd.str.contains("bis statistical api|oecd sdmx", case=False), "_priority"] = 1
+    df.loc[sd.str.contains("live|overlay|adb", case=False), "_priority"] = 2
     df = (
         df.sort_values(["indicator_code", "observation_period", "_priority", "release_date"])
         .drop_duplicates(subset=["indicator_code", "observation_period"], keep="last")

@@ -34,11 +34,16 @@
         "sub_id": 169,
         "title": "Produk Domestik Bruto (Pengeluaran)",
         "subcat": "Ekonomi dan Perdagangan"
+      },
+      "industri_besar_sedang": {
+        "sub_id": 9,
+        "title": "Industri Besar dan Sedang",
+        "subcat": "Ekonomi dan Perdagangan"
       }
     },
     "total_variables_scanned": 310,
-    "indicators_mapped": 20,
-    "indicators_verified": 20,
+    "indicators_mapped": 24,
+    "indicators_verified": 24,
     "unmatched_specs": []
   },
   "indicators": {
@@ -5272,6 +5277,1788 @@
           "sample_key": "1222315511261",
           "sample_value": -3.44
         }
+      },
+      "inflasi_transportasi_yoy": {
+        "var_id": 2255,
+        "title": "Inflasi Tahunan (Y-on-Y) (2022=100) Menurut Kelompok dan Sub Kelompok 06 Transportasi",
+        "description": "Inflasi Tahunan (Y-on-Y) Kelompok 06 Transportasi (2022=100)",
+        "subject_id": 3,
+        "subject_name": "Inflasi",
+        "unit": "Persen",
+        "decimal": 2,
+        "label_vervar": "150 Kabupaten/Kota Inflasi (2022=100)",
+        "last_update": "2026-12-01 14:10:49",
+        "recommended_vervar": [
+          {
+            "val": 151,
+            "label": "INDONESIA",
+            "raw_label": "INDONESIA"
+          }
+        ],
+        "recommended_turvar": [
+          {
+            "val": "1575",
+            "label": "Transportasi"
+          }
+        ],
+        "turvar": [
+          {
+            "val": "1575",
+            "label": "Transportasi"
+          },
+          {
+            "val": "1576",
+            "label": "Pembelian Kendaraan"
+          },
+          {
+            "val": "1577",
+            "label": "Pengoperasian Peralatan Transportasi Pribadi"
+          },
+          {
+            "val": "1578",
+            "label": "Jasa Angkutan Penumpang"
+          },
+          {
+            "val": "1579",
+            "label": "Jasa Pengiriman Barang"
+          }
+        ],
+        "vervar_count": 151,
+        "vervar": [
+          {
+            "val": 1,
+            "label": "KAB ACEH TENGAH",
+            "raw_label": "KAB ACEH TENGAH"
+          },
+          {
+            "val": 2,
+            "label": "MEULABOH",
+            "raw_label": "MEULABOH"
+          },
+          {
+            "val": 3,
+            "label": "KAB ACEH TAMIANG",
+            "raw_label": "KAB ACEH TAMIANG"
+          },
+          {
+            "val": 4,
+            "label": "KOTA BANDA ACEH",
+            "raw_label": "KOTA BANDA ACEH"
+          },
+          {
+            "val": 5,
+            "label": "KOTA LHOKSEUMAWE",
+            "raw_label": "KOTA LHOKSEUMAWE"
+          },
+          {
+            "val": 6,
+            "label": "KAB LABUHANBATU",
+            "raw_label": "KAB LABUHANBATU"
+          },
+          {
+            "val": 7,
+            "label": "KAB KARO",
+            "raw_label": "KAB KARO"
+          },
+          {
+            "val": 8,
+            "label": "KAB DELI SERDANG",
+            "raw_label": "KAB DELI SERDANG"
+          },
+          {
+            "val": 9,
+            "label": "KOTA SIBOLGA",
+            "raw_label": "KOTA SIBOLGA"
+          },
+          {
+            "val": 10,
+            "label": "KOTA PEMATANGSIANTAR",
+            "raw_label": "KOTA PEMATANGSIANTAR"
+          },
+          {
+            "val": 11,
+            "label": "KOTA MEDAN",
+            "raw_label": "KOTA MEDAN"
+          },
+          {
+            "val": 12,
+            "label": "KOTA PADANGSIDIMPUAN",
+            "raw_label": "KOTA PADANGSIDIMPUAN"
+          },
+          {
+            "val": 13,
+            "label": "KOTA GUNUNGSITOLI",
+            "raw_label": "KOTA GUNUNGSITOLI"
+          },
+          {
+            "val": 14,
+            "label": "KAB DHARMASRAYA",
+            "raw_label": "KAB DHARMASRAYA"
+          },
+          {
+            "val": 15,
+            "label": "KAB PASAMAN BARAT",
+            "raw_label": "KAB PASAMAN BARAT"
+          },
+          {
+            "val": 16,
+            "label": "KOTA PADANG",
+            "raw_label": "KOTA PADANG"
+          },
+          {
+            "val": 17,
+            "label": "KOTA BUKITTINGGI",
+            "raw_label": "KOTA BUKITTINGGI"
+          },
+          {
+            "val": 18,
+            "label": "TEMBILAHAN",
+            "raw_label": "TEMBILAHAN"
+          },
+          {
+            "val": 19,
+            "label": "KAB KAMPAR",
+            "raw_label": "KAB KAMPAR"
+          },
+          {
+            "val": 20,
+            "label": "KOTA PEKANBARU",
+            "raw_label": "KOTA PEKANBARU"
+          },
+          {
+            "val": 21,
+            "label": "KOTA DUMAI",
+            "raw_label": "KOTA DUMAI"
+          },
+          {
+            "val": 22,
+            "label": "KAB KERINCI",
+            "raw_label": "KAB KERINCI"
+          },
+          {
+            "val": 23,
+            "label": "MUARA BUNGO",
+            "raw_label": "MUARA BUNGO"
+          },
+          {
+            "val": 24,
+            "label": "KOTA JAMBI",
+            "raw_label": "KOTA JAMBI"
+          },
+          {
+            "val": 25,
+            "label": "KAB OGAN KOMERING ILIR",
+            "raw_label": "KAB OGAN KOMERING ILIR"
+          },
+          {
+            "val": 26,
+            "label": "KAB MUARA ENIM",
+            "raw_label": "KAB MUARA ENIM"
+          },
+          {
+            "val": 27,
+            "label": "KOTA PALEMBANG",
+            "raw_label": "KOTA PALEMBANG"
+          },
+          {
+            "val": 28,
+            "label": "KOTA LUBUK LINGGAU",
+            "raw_label": "KOTA LUBUK LINGGAU"
+          },
+          {
+            "val": 29,
+            "label": "KAB MUKO MUKO",
+            "raw_label": "KAB MUKO MUKO"
+          },
+          {
+            "val": 30,
+            "label": "KOTA BENGKULU",
+            "raw_label": "KOTA BENGKULU"
+          },
+          {
+            "val": 31,
+            "label": "KAB LAMPUNG TIMUR",
+            "raw_label": "KAB LAMPUNG TIMUR"
+          },
+          {
+            "val": 32,
+            "label": "KAB MESUJI",
+            "raw_label": "KAB MESUJI"
+          },
+          {
+            "val": 33,
+            "label": "KOTA BANDAR LAMPUNG",
+            "raw_label": "KOTA BANDAR LAMPUNG"
+          },
+          {
+            "val": 34,
+            "label": "KOTA METRO",
+            "raw_label": "KOTA METRO"
+          },
+          {
+            "val": 35,
+            "label": "TANJUNG PANDAN",
+            "raw_label": "TANJUNG PANDAN"
+          },
+          {
+            "val": 36,
+            "label": "KAB BANGKA BARAT",
+            "raw_label": "KAB BANGKA BARAT"
+          },
+          {
+            "val": 37,
+            "label": "KAB BELITUNG TIMUR",
+            "raw_label": "KAB BELITUNG TIMUR"
+          },
+          {
+            "val": 38,
+            "label": "KOTA PANGKAL PINANG",
+            "raw_label": "KOTA PANGKAL PINANG"
+          },
+          {
+            "val": 39,
+            "label": "KAB KARIMUN",
+            "raw_label": "KAB KARIMUN"
+          },
+          {
+            "val": 40,
+            "label": "KOTA BATAM",
+            "raw_label": "KOTA BATAM"
+          },
+          {
+            "val": 41,
+            "label": "KOTA TANJUNG PINANG",
+            "raw_label": "KOTA TANJUNG PINANG"
+          },
+          {
+            "val": 42,
+            "label": "KOTA JAKARTA",
+            "raw_label": "KOTA JAKARTA"
+          },
+          {
+            "val": 43,
+            "label": "KAB BANDUNG",
+            "raw_label": "KAB BANDUNG"
+          },
+          {
+            "val": 44,
+            "label": "KAB MAJALENGKA",
+            "raw_label": "KAB MAJALENGKA"
+          },
+          {
+            "val": 45,
+            "label": "KAB SUBANG",
+            "raw_label": "KAB SUBANG"
+          },
+          {
+            "val": 46,
+            "label": "KOTA BOGOR",
+            "raw_label": "KOTA BOGOR"
+          },
+          {
+            "val": 47,
+            "label": "KOTA SUKABUMI",
+            "raw_label": "KOTA SUKABUMI"
+          },
+          {
+            "val": 48,
+            "label": "KOTA BANDUNG",
+            "raw_label": "KOTA BANDUNG"
+          },
+          {
+            "val": 49,
+            "label": "KOTA CIREBON",
+            "raw_label": "KOTA CIREBON"
+          },
+          {
+            "val": 50,
+            "label": "KOTA BEKASI",
+            "raw_label": "KOTA BEKASI"
+          },
+          {
+            "val": 51,
+            "label": "KOTA DEPOK",
+            "raw_label": "KOTA DEPOK"
+          },
+          {
+            "val": 52,
+            "label": "KOTA TASIKMALAYA",
+            "raw_label": "KOTA TASIKMALAYA"
+          },
+          {
+            "val": 53,
+            "label": "CILACAP",
+            "raw_label": "CILACAP"
+          },
+          {
+            "val": 54,
+            "label": "PURWOKERTO",
+            "raw_label": "PURWOKERTO"
+          },
+          {
+            "val": 55,
+            "label": "KAB WONOSOBO",
+            "raw_label": "KAB WONOSOBO"
+          },
+          {
+            "val": 56,
+            "label": "KAB WONOGIRI",
+            "raw_label": "KAB WONOGIRI"
+          },
+          {
+            "val": 57,
+            "label": "KAB REMBANG",
+            "raw_label": "KAB REMBANG"
+          },
+          {
+            "val": 58,
+            "label": "KUDUS",
+            "raw_label": "KUDUS"
+          },
+          {
+            "val": 59,
+            "label": "KOTA SURAKARTA",
+            "raw_label": "KOTA SURAKARTA"
+          },
+          {
+            "val": 60,
+            "label": "KOTA SEMARANG",
+            "raw_label": "KOTA SEMARANG"
+          },
+          {
+            "val": 61,
+            "label": "KOTA TEGAL",
+            "raw_label": "KOTA TEGAL"
+          },
+          {
+            "val": 62,
+            "label": "KAB GUNUNGKIDUL",
+            "raw_label": "KAB GUNUNGKIDUL"
+          },
+          {
+            "val": 63,
+            "label": "KOTA YOGYAKARTA",
+            "raw_label": "KOTA YOGYAKARTA"
+          },
+          {
+            "val": 64,
+            "label": "KAB TULUNGAGUNG",
+            "raw_label": "KAB TULUNGAGUNG"
+          },
+          {
+            "val": 65,
+            "label": "JEMBER",
+            "raw_label": "JEMBER"
+          },
+          {
+            "val": 66,
+            "label": "BANYUWANGI",
+            "raw_label": "BANYUWANGI"
+          },
+          {
+            "val": 67,
+            "label": "KAB BOJONEGORO",
+            "raw_label": "KAB BOJONEGORO"
+          },
+          {
+            "val": 68,
+            "label": "KAB GRESIK",
+            "raw_label": "KAB GRESIK"
+          },
+          {
+            "val": 69,
+            "label": "SUMENEP",
+            "raw_label": "SUMENEP"
+          },
+          {
+            "val": 70,
+            "label": "KOTA KEDIRI",
+            "raw_label": "KOTA KEDIRI"
+          },
+          {
+            "val": 71,
+            "label": "KOTA MALANG",
+            "raw_label": "KOTA MALANG"
+          },
+          {
+            "val": 72,
+            "label": "KOTA PROBOLINGGO",
+            "raw_label": "KOTA PROBOLINGGO"
+          },
+          {
+            "val": 73,
+            "label": "KOTA MADIUN",
+            "raw_label": "KOTA MADIUN"
+          },
+          {
+            "val": 74,
+            "label": "KOTA SURABAYA",
+            "raw_label": "KOTA SURABAYA"
+          },
+          {
+            "val": 75,
+            "label": "KAB PANDEGLANG",
+            "raw_label": "KAB PANDEGLANG"
+          },
+          {
+            "val": 76,
+            "label": "KAB LEBAK",
+            "raw_label": "KAB LEBAK"
+          },
+          {
+            "val": 77,
+            "label": "KOTA TANGERANG",
+            "raw_label": "KOTA TANGERANG"
+          },
+          {
+            "val": 78,
+            "label": "KOTA CILEGON",
+            "raw_label": "KOTA CILEGON"
+          },
+          {
+            "val": 79,
+            "label": "KOTA SERANG",
+            "raw_label": "KOTA SERANG"
+          },
+          {
+            "val": 80,
+            "label": "KAB TABANAN",
+            "raw_label": "KAB TABANAN"
+          },
+          {
+            "val": 81,
+            "label": "KAB BADUNG",
+            "raw_label": "KAB BADUNG"
+          },
+          {
+            "val": 82,
+            "label": "SINGARAJA",
+            "raw_label": "SINGARAJA"
+          },
+          {
+            "val": 83,
+            "label": "KOTA DENPASAR",
+            "raw_label": "KOTA DENPASAR"
+          },
+          {
+            "val": 84,
+            "label": "KAB SUMBAWA",
+            "raw_label": "KAB SUMBAWA"
+          },
+          {
+            "val": 85,
+            "label": "KOTA MATARAM",
+            "raw_label": "KOTA MATARAM"
+          },
+          {
+            "val": 86,
+            "label": "KOTA BIMA",
+            "raw_label": "KOTA BIMA"
+          },
+          {
+            "val": 87,
+            "label": "WAINGAPU",
+            "raw_label": "WAINGAPU"
+          },
+          {
+            "val": 88,
+            "label": "KAB TIMOR TENGAH SELATAN",
+            "raw_label": "KAB TIMOR TENGAH SELATAN"
+          },
+          {
+            "val": 89,
+            "label": "MAUMERE",
+            "raw_label": "MAUMERE"
+          },
+          {
+            "val": 90,
+            "label": "KAB NGADA",
+            "raw_label": "KAB NGADA"
+          },
+          {
+            "val": 91,
+            "label": "KOTA KUPANG",
+            "raw_label": "KOTA KUPANG"
+          },
+          {
+            "val": 92,
+            "label": "KAB KETAPANG",
+            "raw_label": "KAB KETAPANG"
+          },
+          {
+            "val": 93,
+            "label": "SINTANG",
+            "raw_label": "SINTANG"
+          },
+          {
+            "val": 94,
+            "label": "KAB KAYONG UTARA",
+            "raw_label": "KAB KAYONG UTARA"
+          },
+          {
+            "val": 95,
+            "label": "KOTA PONTIANAK",
+            "raw_label": "KOTA PONTIANAK"
+          },
+          {
+            "val": 96,
+            "label": "KOTA SINGKAWANG",
+            "raw_label": "KOTA SINGKAWANG"
+          },
+          {
+            "val": 97,
+            "label": "SAMPIT",
+            "raw_label": "SAMPIT"
+          },
+          {
+            "val": 98,
+            "label": "KAB KAPUAS",
+            "raw_label": "KAB KAPUAS"
+          },
+          {
+            "val": 99,
+            "label": "KAB SUKAMARA",
+            "raw_label": "KAB SUKAMARA"
+          },
+          {
+            "val": 100,
+            "label": "KOTA PALANGKARAYA",
+            "raw_label": "KOTA PALANGKARAYA"
+          },
+          {
+            "val": 101,
+            "label": "KAB TANAH LAUT",
+            "raw_label": "KAB TANAH LAUT"
+          },
+          {
+            "val": 102,
+            "label": "KOTABARU",
+            "raw_label": "KOTABARU"
+          },
+          {
+            "val": 103,
+            "label": "KAB HULU SUNGAI TENGAH",
+            "raw_label": "KAB HULU SUNGAI TENGAH"
+          },
+          {
+            "val": 104,
+            "label": "TANJUNG",
+            "raw_label": "TANJUNG"
+          },
+          {
+            "val": 105,
+            "label": "KOTA BANJARMASIN",
+            "raw_label": "KOTA BANJARMASIN"
+          },
+          {
+            "val": 106,
+            "label": "KAB BERAU",
+            "raw_label": "KAB BERAU"
+          },
+          {
+            "val": 107,
+            "label": "KAB PENAJAM PASER UTARA",
+            "raw_label": "KAB PENAJAM PASER UTARA"
+          },
+          {
+            "val": 108,
+            "label": "KOTA BALIKPAPAN",
+            "raw_label": "KOTA BALIKPAPAN"
+          },
+          {
+            "val": 109,
+            "label": "KOTA SAMARINDA",
+            "raw_label": "KOTA SAMARINDA"
+          },
+          {
+            "val": 110,
+            "label": "TANJUNG SELOR",
+            "raw_label": "TANJUNG SELOR"
+          },
+          {
+            "val": 111,
+            "label": "KAB NUNUKAN",
+            "raw_label": "KAB NUNUKAN"
+          },
+          {
+            "val": 112,
+            "label": "KOTA TARAKAN",
+            "raw_label": "KOTA TARAKAN"
+          },
+          {
+            "val": 113,
+            "label": "KAB MINAHASA SELATAN",
+            "raw_label": "KAB MINAHASA SELATAN"
+          },
+          {
+            "val": 114,
+            "label": "KAB MINAHASA UTARA",
+            "raw_label": "KAB MINAHASA UTARA"
+          },
+          {
+            "val": 115,
+            "label": "KOTA MANADO",
+            "raw_label": "KOTA MANADO"
+          },
+          {
+            "val": 116,
+            "label": "KOTA KOTAMOBAGU",
+            "raw_label": "KOTA KOTAMOBAGU"
+          },
+          {
+            "val": 117,
+            "label": "LUWUK",
+            "raw_label": "LUWUK"
+          },
+          {
+            "val": 118,
+            "label": "KAB MOROWALI",
+            "raw_label": "KAB MOROWALI"
+          },
+          {
+            "val": 119,
+            "label": "KAB TOLI TOLI",
+            "raw_label": "KAB TOLI TOLI"
+          },
+          {
+            "val": 120,
+            "label": "KOTA PALU",
+            "raw_label": "KOTA PALU"
+          },
+          {
+            "val": 121,
+            "label": "BULUKUMBA",
+            "raw_label": "BULUKUMBA"
+          },
+          {
+            "val": 122,
+            "label": "WATAMPONE",
+            "raw_label": "WATAMPONE"
+          },
+          {
+            "val": 123,
+            "label": "KAB WAJO",
+            "raw_label": "KAB WAJO"
+          },
+          {
+            "val": 124,
+            "label": "KAB SIDENRENG RAPPANG",
+            "raw_label": "KAB SIDENRENG RAPPANG"
+          },
+          {
+            "val": 125,
+            "label": "KAB LUWU TIMUR",
+            "raw_label": "KAB LUWU TIMUR"
+          },
+          {
+            "val": 126,
+            "label": "KOTA MAKASSAR",
+            "raw_label": "KOTA MAKASSAR"
+          },
+          {
+            "val": 127,
+            "label": "KOTA PARE PARE",
+            "raw_label": "KOTA PARE PARE"
+          },
+          {
+            "val": 128,
+            "label": "KOTA PALOPO",
+            "raw_label": "KOTA PALOPO"
+          },
+          {
+            "val": 129,
+            "label": "KAB KONAWE",
+            "raw_label": "KAB KONAWE"
+          },
+          {
+            "val": 130,
+            "label": "KAB KOLAKA",
+            "raw_label": "KAB KOLAKA"
+          },
+          {
+            "val": 131,
+            "label": "KOTA KENDARI",
+            "raw_label": "KOTA KENDARI"
+          },
+          {
+            "val": 132,
+            "label": "KOTA BAU BAU",
+            "raw_label": "KOTA BAU BAU"
+          },
+          {
+            "val": 133,
+            "label": "KAB GORONTALO",
+            "raw_label": "KAB GORONTALO"
+          },
+          {
+            "val": 134,
+            "label": "KOTA GORONTALO",
+            "raw_label": "KOTA GORONTALO"
+          },
+          {
+            "val": 135,
+            "label": "KAB MAJENE",
+            "raw_label": "KAB MAJENE"
+          },
+          {
+            "val": 136,
+            "label": "MAMUJU",
+            "raw_label": "MAMUJU"
+          },
+          {
+            "val": 137,
+            "label": "KAB MALUKU TENGAH",
+            "raw_label": "KAB MALUKU TENGAH"
+          },
+          {
+            "val": 138,
+            "label": "KOTA AMBON",
+            "raw_label": "KOTA AMBON"
+          },
+          {
+            "val": 139,
+            "label": "KOTA TUAL",
+            "raw_label": "KOTA TUAL"
+          },
+          {
+            "val": 140,
+            "label": "KAB HALMAHERA TENGAH",
+            "raw_label": "KAB HALMAHERA TENGAH"
+          },
+          {
+            "val": 141,
+            "label": "KOTA TERNATE",
+            "raw_label": "KOTA TERNATE"
+          },
+          {
+            "val": 142,
+            "label": "MANOKWARI",
+            "raw_label": "MANOKWARI"
+          },
+          {
+            "val": 143,
+            "label": "KAB SORONG",
+            "raw_label": "KAB SORONG"
+          },
+          {
+            "val": 144,
+            "label": "KAB SORONG SELATAN",
+            "raw_label": "KAB SORONG SELATAN"
+          },
+          {
+            "val": 145,
+            "label": "KOTA SORONG",
+            "raw_label": "KOTA SORONG"
+          },
+          {
+            "val": 146,
+            "label": "KOTA JAYAPURA",
+            "raw_label": "KOTA JAYAPURA"
+          },
+          {
+            "val": 147,
+            "label": "MERAUKE",
+            "raw_label": "MERAUKE"
+          },
+          {
+            "val": 148,
+            "label": "TIMIKA",
+            "raw_label": "TIMIKA"
+          },
+          {
+            "val": 149,
+            "label": "KAB NABIRE",
+            "raw_label": "KAB NABIRE"
+          },
+          {
+            "val": 150,
+            "label": "KAB JAYAWIJAYA",
+            "raw_label": "KAB JAYAWIJAYA"
+          },
+          {
+            "val": 151,
+            "label": "INDONESIA",
+            "raw_label": "INDONESIA"
+          }
+        ],
+        "turtahun": [
+          {
+            "val": 1,
+            "label": "Januari"
+          },
+          {
+            "val": 2,
+            "label": "Februari"
+          },
+          {
+            "val": 3,
+            "label": "Maret"
+          },
+          {
+            "val": 4,
+            "label": "April"
+          },
+          {
+            "val": 5,
+            "label": "Mei"
+          },
+          {
+            "val": 6,
+            "label": "Juni"
+          },
+          {
+            "val": 7,
+            "label": "Juli"
+          },
+          {
+            "val": 8,
+            "label": "Agustus"
+          },
+          {
+            "val": 9,
+            "label": "September"
+          },
+          {
+            "val": 10,
+            "label": "Oktober"
+          },
+          {
+            "val": 11,
+            "label": "November"
+          },
+          {
+            "val": 12,
+            "label": "Desember"
+          },
+          {
+            "val": 13,
+            "label": "Tahunan"
+          }
+        ],
+        "year_range": {
+          "min_year": "2024",
+          "max_year": "2026",
+          "total_years": 3
+        },
+        "latest_th": {
+          "th_id": 126,
+          "year": "2026"
+        },
+        "th_codes": [
+          {
+            "th_id": 126,
+            "year": "2026"
+          },
+          {
+            "th_id": 125,
+            "year": "2025"
+          },
+          {
+            "th_id": 124,
+            "year": "2024"
+          }
+        ],
+        "verification": {
+          "verified": true,
+          "verified_th": {
+            "th_id": 126,
+            "year": "2026"
+          },
+          "datacontent_count": 8283,
+          "sample_key": "1225515751261",
+          "sample_value": 1.49
+        }
+      },
+      "ihk_transportasi": {
+        "var_id": 2217,
+        "title": "Indeks Harga Konsumen (2022=100) Menurut Kelompok dan Sub Kelompok 06 Transportasi",
+        "description": "Indeks Harga Konsumen (IHK) Kelompok 06 Transportasi (2022=100)",
+        "subject_id": 3,
+        "subject_name": "Inflasi",
+        "unit": null,
+        "decimal": 2,
+        "label_vervar": "150 Kabupaten/Kota Inflasi (2022=100)",
+        "last_update": "2026-12-01 13:21:06",
+        "recommended_vervar": [
+          {
+            "val": 151,
+            "label": "INDONESIA",
+            "raw_label": "INDONESIA"
+          }
+        ],
+        "recommended_turvar": [
+          {
+            "val": "1575",
+            "label": "Transportasi"
+          }
+        ],
+        "turvar": [
+          {
+            "val": "1575",
+            "label": "Transportasi"
+          },
+          {
+            "val": "1576",
+            "label": "Pembelian Kendaraan"
+          },
+          {
+            "val": "1577",
+            "label": "Pengoperasian Peralatan Transportasi Pribadi"
+          },
+          {
+            "val": "1578",
+            "label": "Jasa Angkutan Penumpang"
+          },
+          {
+            "val": "1579",
+            "label": "Jasa Pengiriman Barang"
+          }
+        ],
+        "vervar_count": 151,
+        "vervar": [
+          {
+            "val": 1,
+            "label": "KAB ACEH TENGAH",
+            "raw_label": "KAB ACEH TENGAH"
+          },
+          {
+            "val": 2,
+            "label": "MEULABOH",
+            "raw_label": "MEULABOH"
+          },
+          {
+            "val": 3,
+            "label": "KAB ACEH TAMIANG",
+            "raw_label": "KAB ACEH TAMIANG"
+          },
+          {
+            "val": 4,
+            "label": "KOTA BANDA ACEH",
+            "raw_label": "KOTA BANDA ACEH"
+          },
+          {
+            "val": 5,
+            "label": "KOTA LHOKSEUMAWE",
+            "raw_label": "KOTA LHOKSEUMAWE"
+          },
+          {
+            "val": 6,
+            "label": "KAB LABUHANBATU",
+            "raw_label": "KAB LABUHANBATU"
+          },
+          {
+            "val": 7,
+            "label": "KAB KARO",
+            "raw_label": "KAB KARO"
+          },
+          {
+            "val": 8,
+            "label": "KAB DELI SERDANG",
+            "raw_label": "KAB DELI SERDANG"
+          },
+          {
+            "val": 9,
+            "label": "KOTA SIBOLGA",
+            "raw_label": "KOTA SIBOLGA"
+          },
+          {
+            "val": 10,
+            "label": "KOTA PEMATANGSIANTAR",
+            "raw_label": "KOTA PEMATANGSIANTAR"
+          },
+          {
+            "val": 11,
+            "label": "KOTA MEDAN",
+            "raw_label": "KOTA MEDAN"
+          },
+          {
+            "val": 12,
+            "label": "KOTA PADANGSIDIMPUAN",
+            "raw_label": "KOTA PADANGSIDIMPUAN"
+          },
+          {
+            "val": 13,
+            "label": "KOTA GUNUNGSITOLI",
+            "raw_label": "KOTA GUNUNGSITOLI"
+          },
+          {
+            "val": 14,
+            "label": "KAB DHARMASRAYA",
+            "raw_label": "KAB DHARMASRAYA"
+          },
+          {
+            "val": 15,
+            "label": "KAB PASAMAN BARAT",
+            "raw_label": "KAB PASAMAN BARAT"
+          },
+          {
+            "val": 16,
+            "label": "KOTA PADANG",
+            "raw_label": "KOTA PADANG"
+          },
+          {
+            "val": 17,
+            "label": "KOTA BUKITTINGGI",
+            "raw_label": "KOTA BUKITTINGGI"
+          },
+          {
+            "val": 18,
+            "label": "TEMBILAHAN",
+            "raw_label": "TEMBILAHAN"
+          },
+          {
+            "val": 19,
+            "label": "KAB KAMPAR",
+            "raw_label": "KAB KAMPAR"
+          },
+          {
+            "val": 20,
+            "label": "KOTA PEKANBARU",
+            "raw_label": "KOTA PEKANBARU"
+          },
+          {
+            "val": 21,
+            "label": "KOTA DUMAI",
+            "raw_label": "KOTA DUMAI"
+          },
+          {
+            "val": 22,
+            "label": "KAB KERINCI",
+            "raw_label": "KAB KERINCI"
+          },
+          {
+            "val": 23,
+            "label": "MUARA BUNGO",
+            "raw_label": "MUARA BUNGO"
+          },
+          {
+            "val": 24,
+            "label": "KOTA JAMBI",
+            "raw_label": "KOTA JAMBI"
+          },
+          {
+            "val": 25,
+            "label": "KAB OGAN KOMERING ILIR",
+            "raw_label": "KAB OGAN KOMERING ILIR"
+          },
+          {
+            "val": 26,
+            "label": "KAB MUARA ENIM",
+            "raw_label": "KAB MUARA ENIM"
+          },
+          {
+            "val": 27,
+            "label": "KOTA PALEMBANG",
+            "raw_label": "KOTA PALEMBANG"
+          },
+          {
+            "val": 28,
+            "label": "KOTA LUBUK LINGGAU",
+            "raw_label": "KOTA LUBUK LINGGAU"
+          },
+          {
+            "val": 29,
+            "label": "KAB MUKO MUKO",
+            "raw_label": "KAB MUKO MUKO"
+          },
+          {
+            "val": 30,
+            "label": "KOTA BENGKULU",
+            "raw_label": "KOTA BENGKULU"
+          },
+          {
+            "val": 31,
+            "label": "KAB LAMPUNG TIMUR",
+            "raw_label": "KAB LAMPUNG TIMUR"
+          },
+          {
+            "val": 32,
+            "label": "KAB MESUJI",
+            "raw_label": "KAB MESUJI"
+          },
+          {
+            "val": 33,
+            "label": "KOTA BANDAR LAMPUNG",
+            "raw_label": "KOTA BANDAR LAMPUNG"
+          },
+          {
+            "val": 34,
+            "label": "KOTA METRO",
+            "raw_label": "KOTA METRO"
+          },
+          {
+            "val": 35,
+            "label": "TANJUNG PANDAN",
+            "raw_label": "TANJUNG PANDAN"
+          },
+          {
+            "val": 36,
+            "label": "KAB BANGKA BARAT",
+            "raw_label": "KAB BANGKA BARAT"
+          },
+          {
+            "val": 37,
+            "label": "KAB BELITUNG TIMUR",
+            "raw_label": "KAB BELITUNG TIMUR"
+          },
+          {
+            "val": 38,
+            "label": "KOTA PANGKAL PINANG",
+            "raw_label": "KOTA PANGKAL PINANG"
+          },
+          {
+            "val": 39,
+            "label": "KAB KARIMUN",
+            "raw_label": "KAB KARIMUN"
+          },
+          {
+            "val": 40,
+            "label": "KOTA BATAM",
+            "raw_label": "KOTA BATAM"
+          },
+          {
+            "val": 41,
+            "label": "KOTA TANJUNG PINANG",
+            "raw_label": "KOTA TANJUNG PINANG"
+          },
+          {
+            "val": 42,
+            "label": "KOTA JAKARTA",
+            "raw_label": "KOTA JAKARTA"
+          },
+          {
+            "val": 43,
+            "label": "KAB BANDUNG",
+            "raw_label": "KAB BANDUNG"
+          },
+          {
+            "val": 44,
+            "label": "KAB MAJALENGKA",
+            "raw_label": "KAB MAJALENGKA"
+          },
+          {
+            "val": 45,
+            "label": "KAB SUBANG",
+            "raw_label": "KAB SUBANG"
+          },
+          {
+            "val": 46,
+            "label": "KOTA BOGOR",
+            "raw_label": "KOTA BOGOR"
+          },
+          {
+            "val": 47,
+            "label": "KOTA SUKABUMI",
+            "raw_label": "KOTA SUKABUMI"
+          },
+          {
+            "val": 48,
+            "label": "KOTA BANDUNG",
+            "raw_label": "KOTA BANDUNG"
+          },
+          {
+            "val": 49,
+            "label": "KOTA CIREBON",
+            "raw_label": "KOTA CIREBON"
+          },
+          {
+            "val": 50,
+            "label": "KOTA BEKASI",
+            "raw_label": "KOTA BEKASI"
+          },
+          {
+            "val": 51,
+            "label": "KOTA DEPOK",
+            "raw_label": "KOTA DEPOK"
+          },
+          {
+            "val": 52,
+            "label": "KOTA TASIKMALAYA",
+            "raw_label": "KOTA TASIKMALAYA"
+          },
+          {
+            "val": 53,
+            "label": "CILACAP",
+            "raw_label": "CILACAP"
+          },
+          {
+            "val": 54,
+            "label": "PURWOKERTO",
+            "raw_label": "PURWOKERTO"
+          },
+          {
+            "val": 55,
+            "label": "KAB WONOSOBO",
+            "raw_label": "KAB WONOSOBO"
+          },
+          {
+            "val": 56,
+            "label": "KAB WONOGIRI",
+            "raw_label": "KAB WONOGIRI"
+          },
+          {
+            "val": 57,
+            "label": "KAB REMBANG",
+            "raw_label": "KAB REMBANG"
+          },
+          {
+            "val": 58,
+            "label": "KUDUS",
+            "raw_label": "KUDUS"
+          },
+          {
+            "val": 59,
+            "label": "KOTA SURAKARTA",
+            "raw_label": "KOTA SURAKARTA"
+          },
+          {
+            "val": 60,
+            "label": "KOTA SEMARANG",
+            "raw_label": "KOTA SEMARANG"
+          },
+          {
+            "val": 61,
+            "label": "KOTA TEGAL",
+            "raw_label": "KOTA TEGAL"
+          },
+          {
+            "val": 62,
+            "label": "KAB GUNUNGKIDUL",
+            "raw_label": "KAB GUNUNGKIDUL"
+          },
+          {
+            "val": 63,
+            "label": "KOTA YOGYAKARTA",
+            "raw_label": "KOTA YOGYAKARTA"
+          },
+          {
+            "val": 64,
+            "label": "KAB TULUNGAGUNG",
+            "raw_label": "KAB TULUNGAGUNG"
+          },
+          {
+            "val": 65,
+            "label": "JEMBER",
+            "raw_label": "JEMBER"
+          },
+          {
+            "val": 66,
+            "label": "BANYUWANGI",
+            "raw_label": "BANYUWANGI"
+          },
+          {
+            "val": 67,
+            "label": "KAB BOJONEGORO",
+            "raw_label": "KAB BOJONEGORO"
+          },
+          {
+            "val": 68,
+            "label": "KAB GRESIK",
+            "raw_label": "KAB GRESIK"
+          },
+          {
+            "val": 69,
+            "label": "SUMENEP",
+            "raw_label": "SUMENEP"
+          },
+          {
+            "val": 70,
+            "label": "KOTA KEDIRI",
+            "raw_label": "KOTA KEDIRI"
+          },
+          {
+            "val": 71,
+            "label": "KOTA MALANG",
+            "raw_label": "KOTA MALANG"
+          },
+          {
+            "val": 72,
+            "label": "KOTA PROBOLINGGO",
+            "raw_label": "KOTA PROBOLINGGO"
+          },
+          {
+            "val": 73,
+            "label": "KOTA MADIUN",
+            "raw_label": "KOTA MADIUN"
+          },
+          {
+            "val": 74,
+            "label": "KOTA SURABAYA",
+            "raw_label": "KOTA SURABAYA"
+          },
+          {
+            "val": 75,
+            "label": "KAB PANDEGLANG",
+            "raw_label": "KAB PANDEGLANG"
+          },
+          {
+            "val": 76,
+            "label": "KAB LEBAK",
+            "raw_label": "KAB LEBAK"
+          },
+          {
+            "val": 77,
+            "label": "KOTA TANGERANG",
+            "raw_label": "KOTA TANGERANG"
+          },
+          {
+            "val": 78,
+            "label": "KOTA CILEGON",
+            "raw_label": "KOTA CILEGON"
+          },
+          {
+            "val": 79,
+            "label": "KOTA SERANG",
+            "raw_label": "KOTA SERANG"
+          },
+          {
+            "val": 80,
+            "label": "KAB TABANAN",
+            "raw_label": "KAB TABANAN"
+          },
+          {
+            "val": 81,
+            "label": "KAB BADUNG",
+            "raw_label": "KAB BADUNG"
+          },
+          {
+            "val": 82,
+            "label": "SINGARAJA",
+            "raw_label": "SINGARAJA"
+          },
+          {
+            "val": 83,
+            "label": "KOTA DENPASAR",
+            "raw_label": "KOTA DENPASAR"
+          },
+          {
+            "val": 84,
+            "label": "KAB SUMBAWA",
+            "raw_label": "KAB SUMBAWA"
+          },
+          {
+            "val": 85,
+            "label": "KOTA MATARAM",
+            "raw_label": "KOTA MATARAM"
+          },
+          {
+            "val": 86,
+            "label": "KOTA BIMA",
+            "raw_label": "KOTA BIMA"
+          },
+          {
+            "val": 87,
+            "label": "WAINGAPU",
+            "raw_label": "WAINGAPU"
+          },
+          {
+            "val": 88,
+            "label": "KAB TIMOR TENGAH SELATAN",
+            "raw_label": "KAB TIMOR TENGAH SELATAN"
+          },
+          {
+            "val": 89,
+            "label": "MAUMERE",
+            "raw_label": "MAUMERE"
+          },
+          {
+            "val": 90,
+            "label": "KAB NGADA",
+            "raw_label": "KAB NGADA"
+          },
+          {
+            "val": 91,
+            "label": "KOTA KUPANG",
+            "raw_label": "KOTA KUPANG"
+          },
+          {
+            "val": 92,
+            "label": "KAB KETAPANG",
+            "raw_label": "KAB KETAPANG"
+          },
+          {
+            "val": 93,
+            "label": "SINTANG",
+            "raw_label": "SINTANG"
+          },
+          {
+            "val": 94,
+            "label": "KAB KAYONG UTARA",
+            "raw_label": "KAB KAYONG UTARA"
+          },
+          {
+            "val": 95,
+            "label": "KOTA PONTIANAK",
+            "raw_label": "KOTA PONTIANAK"
+          },
+          {
+            "val": 96,
+            "label": "KOTA SINGKAWANG",
+            "raw_label": "KOTA SINGKAWANG"
+          },
+          {
+            "val": 97,
+            "label": "SAMPIT",
+            "raw_label": "SAMPIT"
+          },
+          {
+            "val": 98,
+            "label": "KAB KAPUAS",
+            "raw_label": "KAB KAPUAS"
+          },
+          {
+            "val": 99,
+            "label": "KAB SUKAMARA",
+            "raw_label": "KAB SUKAMARA"
+          },
+          {
+            "val": 100,
+            "label": "KOTA PALANGKARAYA",
+            "raw_label": "KOTA PALANGKARAYA"
+          },
+          {
+            "val": 101,
+            "label": "KAB TANAH LAUT",
+            "raw_label": "KAB TANAH LAUT"
+          },
+          {
+            "val": 102,
+            "label": "KOTABARU",
+            "raw_label": "KOTABARU"
+          },
+          {
+            "val": 103,
+            "label": "KAB HULU SUNGAI TENGAH",
+            "raw_label": "KAB HULU SUNGAI TENGAH"
+          },
+          {
+            "val": 104,
+            "label": "TANJUNG",
+            "raw_label": "TANJUNG"
+          },
+          {
+            "val": 105,
+            "label": "KOTA BANJARMASIN",
+            "raw_label": "KOTA BANJARMASIN"
+          },
+          {
+            "val": 106,
+            "label": "KAB BERAU",
+            "raw_label": "KAB BERAU"
+          },
+          {
+            "val": 107,
+            "label": "KAB PENAJAM PASER UTARA",
+            "raw_label": "KAB PENAJAM PASER UTARA"
+          },
+          {
+            "val": 108,
+            "label": "KOTA BALIKPAPAN",
+            "raw_label": "KOTA BALIKPAPAN"
+          },
+          {
+            "val": 109,
+            "label": "KOTA SAMARINDA",
+            "raw_label": "KOTA SAMARINDA"
+          },
+          {
+            "val": 110,
+            "label": "TANJUNG SELOR",
+            "raw_label": "TANJUNG SELOR"
+          },
+          {
+            "val": 111,
+            "label": "KAB NUNUKAN",
+            "raw_label": "KAB NUNUKAN"
+          },
+          {
+            "val": 112,
+            "label": "KOTA TARAKAN",
+            "raw_label": "KOTA TARAKAN"
+          },
+          {
+            "val": 113,
+            "label": "KAB MINAHASA SELATAN",
+            "raw_label": "KAB MINAHASA SELATAN"
+          },
+          {
+            "val": 114,
+            "label": "KAB MINAHASA UTARA",
+            "raw_label": "KAB MINAHASA UTARA"
+          },
+          {
+            "val": 115,
+            "label": "KOTA MANADO",
+            "raw_label": "KOTA MANADO"
+          },
+          {
+            "val": 116,
+            "label": "KOTA KOTAMOBAGU",
+            "raw_label": "KOTA KOTAMOBAGU"
+          },
+          {
+            "val": 117,
+            "label": "LUWUK",
+            "raw_label": "LUWUK"
+          },
+          {
+            "val": 118,
+            "label": "KAB MOROWALI",
+            "raw_label": "KAB MOROWALI"
+          },
+          {
+            "val": 119,
+            "label": "KAB TOLI TOLI",
+            "raw_label": "KAB TOLI TOLI"
+          },
+          {
+            "val": 120,
+            "label": "KOTA PALU",
+            "raw_label": "KOTA PALU"
+          },
+          {
+            "val": 121,
+            "label": "BULUKUMBA",
+            "raw_label": "BULUKUMBA"
+          },
+          {
+            "val": 122,
+            "label": "WATAMPONE",
+            "raw_label": "WATAMPONE"
+          },
+          {
+            "val": 123,
+            "label": "KAB WAJO",
+            "raw_label": "KAB WAJO"
+          },
+          {
+            "val": 124,
+            "label": "KAB SIDENRENG RAPPANG",
+            "raw_label": "KAB SIDENRENG RAPPANG"
+          },
+          {
+            "val": 125,
+            "label": "KAB LUWU TIMUR",
+            "raw_label": "KAB LUWU TIMUR"
+          },
+          {
+            "val": 126,
+            "label": "KOTA MAKASSAR",
+            "raw_label": "KOTA MAKASSAR"
+          },
+          {
+            "val": 127,
+            "label": "KOTA PARE PARE",
+            "raw_label": "KOTA PARE PARE"
+          },
+          {
+            "val": 128,
+            "label": "KOTA PALOPO",
+            "raw_label": "KOTA PALOPO"
+          },
+          {
+            "val": 129,
+            "label": "KAB KONAWE",
+            "raw_label": "KAB KONAWE"
+          },
+          {
+            "val": 130,
+            "label": "KAB KOLAKA",
+            "raw_label": "KAB KOLAKA"
+          },
+          {
+            "val": 131,
+            "label": "KOTA KENDARI",
+            "raw_label": "KOTA KENDARI"
+          },
+          {
+            "val": 132,
+            "label": "KOTA BAU BAU",
+            "raw_label": "KOTA BAU BAU"
+          },
+          {
+            "val": 133,
+            "label": "KAB GORONTALO",
+            "raw_label": "KAB GORONTALO"
+          },
+          {
+            "val": 134,
+            "label": "KOTA GORONTALO",
+            "raw_label": "KOTA GORONTALO"
+          },
+          {
+            "val": 135,
+            "label": "KAB MAJENE",
+            "raw_label": "KAB MAJENE"
+          },
+          {
+            "val": 136,
+            "label": "MAMUJU",
+            "raw_label": "MAMUJU"
+          },
+          {
+            "val": 137,
+            "label": "KAB MALUKU TENGAH",
+            "raw_label": "KAB MALUKU TENGAH"
+          },
+          {
+            "val": 138,
+            "label": "KOTA AMBON",
+            "raw_label": "KOTA AMBON"
+          },
+          {
+            "val": 139,
+            "label": "KOTA TUAL",
+            "raw_label": "KOTA TUAL"
+          },
+          {
+            "val": 140,
+            "label": "KAB HALMAHERA TENGAH",
+            "raw_label": "KAB HALMAHERA TENGAH"
+          },
+          {
+            "val": 141,
+            "label": "KOTA TERNATE",
+            "raw_label": "KOTA TERNATE"
+          },
+          {
+            "val": 142,
+            "label": "MANOKWARI",
+            "raw_label": "MANOKWARI"
+          },
+          {
+            "val": 143,
+            "label": "KAB SORONG",
+            "raw_label": "KAB SORONG"
+          },
+          {
+            "val": 144,
+            "label": "KAB SORONG SELATAN",
+            "raw_label": "KAB SORONG SELATAN"
+          },
+          {
+            "val": 145,
+            "label": "KOTA SORONG",
+            "raw_label": "KOTA SORONG"
+          },
+          {
+            "val": 146,
+            "label": "KOTA JAYAPURA",
+            "raw_label": "KOTA JAYAPURA"
+          },
+          {
+            "val": 147,
+            "label": "MERAUKE",
+            "raw_label": "MERAUKE"
+          },
+          {
+            "val": 148,
+            "label": "TIMIKA",
+            "raw_label": "TIMIKA"
+          },
+          {
+            "val": 149,
+            "label": "KAB NABIRE",
+            "raw_label": "KAB NABIRE"
+          },
+          {
+            "val": 150,
+            "label": "KAB JAYAWIJAYA",
+            "raw_label": "KAB JAYAWIJAYA"
+          },
+          {
+            "val": 151,
+            "label": "INDONESIA",
+            "raw_label": "INDONESIA"
+          }
+        ],
+        "turtahun": [
+          {
+            "val": 1,
+            "label": "Januari"
+          },
+          {
+            "val": 2,
+            "label": "Februari"
+          },
+          {
+            "val": 3,
+            "label": "Maret"
+          },
+          {
+            "val": 4,
+            "label": "April"
+          },
+          {
+            "val": 5,
+            "label": "Mei"
+          },
+          {
+            "val": 6,
+            "label": "Juni"
+          },
+          {
+            "val": 7,
+            "label": "Juli"
+          },
+          {
+            "val": 8,
+            "label": "Agustus"
+          },
+          {
+            "val": 9,
+            "label": "September"
+          },
+          {
+            "val": 10,
+            "label": "Oktober"
+          },
+          {
+            "val": 11,
+            "label": "November"
+          },
+          {
+            "val": 12,
+            "label": "Desember"
+          },
+          {
+            "val": 13,
+            "label": "Tahunan"
+          }
+        ],
+        "year_range": {
+          "min_year": "2024",
+          "max_year": "2026",
+          "total_years": 3
+        },
+        "latest_th": {
+          "th_id": 126,
+          "year": "2026"
+        },
+        "th_codes": [
+          {
+            "th_id": 126,
+            "year": "2026"
+          },
+          {
+            "th_id": 125,
+            "year": "2025"
+          },
+          {
+            "th_id": 124,
+            "year": "2024"
+          }
+        ],
+        "verification": {
+          "verified": true,
+          "verified_th": {
+            "th_id": 126,
+            "year": "2026"
+          },
+          "datacontent_count": 8283,
+          "sample_key": "1221715751261",
+          "sample_value": 113.81
+        }
       }
     },
     "pdb": {
@@ -9333,6 +11120,348 @@
           "datacontent_count": 11,
           "sample_key": "999949801261",
           "sample_value": 954.3
+        }
+      }
+    },
+    "sektor_riil": {
+      "ibs_bulanan": {
+        "var_id": 88,
+        "title": "IBS Bulanan (2010=100)",
+        "description": "Indeks Produksi Industri Besar dan Sedang (IBS) Bulanan (2010=100)",
+        "subject_id": 9,
+        "subject_name": "Industri Besar dan Sedang",
+        "unit": null,
+        "decimal": 2,
+        "label_vervar": "IBS",
+        "last_update": "2026-11-30 15:53:40",
+        "recommended_vervar": [
+          {
+            "val": 1,
+            "label": "Indeks produksi",
+            "raw_label": "Indeks produksi"
+          }
+        ],
+        "recommended_turvar": [
+          {
+            "val": "0",
+            "label": "Tidak ada"
+          }
+        ],
+        "turvar": [
+          {
+            "val": "0",
+            "label": "Tidak ada"
+          }
+        ],
+        "vervar_count": 2,
+        "vervar": [
+          {
+            "val": 1,
+            "label": "Indeks produksi",
+            "raw_label": "Indeks produksi"
+          },
+          {
+            "val": 2,
+            "label": "Pertumbuhan Indeks Produksi",
+            "raw_label": "Pertumbuhan Indeks Produksi"
+          }
+        ],
+        "turtahun": [
+          {
+            "val": 1,
+            "label": "Januari"
+          },
+          {
+            "val": 2,
+            "label": "Februari"
+          },
+          {
+            "val": 3,
+            "label": "Maret"
+          },
+          {
+            "val": 4,
+            "label": "April"
+          },
+          {
+            "val": 5,
+            "label": "Mei"
+          },
+          {
+            "val": 6,
+            "label": "Juni"
+          },
+          {
+            "val": 7,
+            "label": "Juli"
+          },
+          {
+            "val": 8,
+            "label": "Agustus"
+          },
+          {
+            "val": 9,
+            "label": "September"
+          },
+          {
+            "val": 10,
+            "label": "Oktober"
+          },
+          {
+            "val": 11,
+            "label": "November"
+          },
+          {
+            "val": 12,
+            "label": "Desember"
+          },
+          {
+            "val": 13,
+            "label": "Tahunan"
+          }
+        ],
+        "year_range": {
+          "min_year": "2010",
+          "max_year": "2026",
+          "total_years": 17
+        },
+        "latest_th": {
+          "th_id": 126,
+          "year": "2026"
+        },
+        "th_codes": [
+          {
+            "th_id": 126,
+            "year": "2026"
+          },
+          {
+            "th_id": 125,
+            "year": "2025"
+          },
+          {
+            "th_id": 124,
+            "year": "2024"
+          },
+          {
+            "th_id": 123,
+            "year": "2023"
+          },
+          {
+            "th_id": 122,
+            "year": "2022"
+          },
+          {
+            "th_id": 121,
+            "year": "2021"
+          },
+          {
+            "th_id": 120,
+            "year": "2020"
+          },
+          {
+            "th_id": 119,
+            "year": "2019"
+          },
+          {
+            "th_id": 118,
+            "year": "2018"
+          },
+          {
+            "th_id": 117,
+            "year": "2017"
+          },
+          {
+            "th_id": 116,
+            "year": "2016"
+          },
+          {
+            "th_id": 115,
+            "year": "2015"
+          },
+          {
+            "th_id": 114,
+            "year": "2014"
+          },
+          {
+            "th_id": 113,
+            "year": "2013"
+          },
+          {
+            "th_id": 112,
+            "year": "2012"
+          },
+          {
+            "th_id": 111,
+            "year": "2011"
+          },
+          {
+            "th_id": 110,
+            "year": "2010"
+          }
+        ],
+        "verification": {
+          "verified": true,
+          "verified_th": {
+            "th_id": 126,
+            "year": "2026"
+          },
+          "datacontent_count": 18,
+          "sample_key": "18801261",
+          "sample_value": 163.88
+        }
+      },
+      "ibs_triwulanan": {
+        "var_id": 89,
+        "title": "IBS Triwulanan (2010=100)",
+        "description": "Indeks Produksi Industri Besar dan Sedang (IBS) Triwulanan (2010=100)",
+        "subject_id": 9,
+        "subject_name": "Industri Besar dan Sedang",
+        "unit": null,
+        "decimal": 2,
+        "label_vervar": "IBS",
+        "last_update": "2026-11-30 15:53:54",
+        "recommended_vervar": [
+          {
+            "val": 1,
+            "label": "Indeks produksi",
+            "raw_label": "Indeks produksi"
+          }
+        ],
+        "recommended_turvar": [
+          {
+            "val": "0",
+            "label": "Tidak ada"
+          }
+        ],
+        "turvar": [
+          {
+            "val": "0",
+            "label": "Tidak ada"
+          }
+        ],
+        "vervar_count": 2,
+        "vervar": [
+          {
+            "val": 1,
+            "label": "Indeks produksi",
+            "raw_label": "Indeks produksi"
+          },
+          {
+            "val": 2,
+            "label": "Pertumbuhan Indeks Produksi",
+            "raw_label": "Pertumbuhan Indeks Produksi"
+          }
+        ],
+        "turtahun": [
+          {
+            "val": 31,
+            "label": "Triwulan I"
+          },
+          {
+            "val": 32,
+            "label": "Triwulan II"
+          },
+          {
+            "val": 33,
+            "label": "Triwulan III"
+          },
+          {
+            "val": 34,
+            "label": "Triwulan IV"
+          },
+          {
+            "val": 35,
+            "label": "Tahunan"
+          }
+        ],
+        "year_range": {
+          "min_year": "2010",
+          "max_year": "2026",
+          "total_years": 17
+        },
+        "latest_th": {
+          "th_id": 126,
+          "year": "2026"
+        },
+        "th_codes": [
+          {
+            "th_id": 126,
+            "year": "2026"
+          },
+          {
+            "th_id": 125,
+            "year": "2025"
+          },
+          {
+            "th_id": 124,
+            "year": "2024"
+          },
+          {
+            "th_id": 123,
+            "year": "2023"
+          },
+          {
+            "th_id": 122,
+            "year": "2022"
+          },
+          {
+            "th_id": 121,
+            "year": "2021"
+          },
+          {
+            "th_id": 120,
+            "year": "2020"
+          },
+          {
+            "th_id": 119,
+            "year": "2019"
+          },
+          {
+            "th_id": 118,
+            "year": "2018"
+          },
+          {
+            "th_id": 117,
+            "year": "2017"
+          },
+          {
+            "th_id": 116,
+            "year": "2016"
+          },
+          {
+            "th_id": 115,
+            "year": "2015"
+          },
+          {
+            "th_id": 114,
+            "year": "2014"
+          },
+          {
+            "th_id": 113,
+            "year": "2013"
+          },
+          {
+            "th_id": 112,
+            "year": "2012"
+          },
+          {
+            "th_id": 111,
+            "year": "2011"
+          },
+          {
+            "th_id": 110,
+            "year": "2010"
+          }
+        ],
+        "verification": {
+          "verified": true,
+          "verified_th": {
+            "th_id": 126,
+            "year": "2026"
+          },
+          "datacontent_count": 6,
+          "sample_key": "189012631",
+          "sample_value": 160.5
         }
       }
     }

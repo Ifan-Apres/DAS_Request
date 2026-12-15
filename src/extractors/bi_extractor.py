@@ -12,6 +12,7 @@ from typing import Any
 from urllib.parse import urljoin
 
 import openpyxl
+import pandas as pd
 from bs4 import BeautifulSoup
 from pypdf import PdfReader
 
@@ -78,7 +79,35 @@ def _extract_bi_rate(
     records: list[dict[str, Any]] = []
     min_year = date.today().year - max(1, lookback_years)
 
-    # 1) Historical monthly series from BI SDDS 14-010
+    # 1) Primary non-scraping REST API: BIS Statistical API v2 (WS_CBPOL — Indonesia Policy Rate)
+    bis_url = params.get("bis_url")
+    if bis_url:
+        try:
+            csv_bytes = _fetch_bytes(
+                session, bis_url, raw_dir / "bis_cbpol_id.csv", refresh_raw
+            )
+            df_bis = pd.read_csv(io.BytesIO(csv_bytes))
+            for _, row in df_bis.iterrows():
+                period = str(row.get("TIME_PERIOD", "")).strip()
+                val = row.get("OBS_VALUE")
+                if re.match(r"^\d{4}-(0[1-9]|1[0-2])$", period) and int(period[:4]) >= min_year and pd.notna(val):
+                    end_dt = period_to_end_date(period)
+                    records.append(
+                        {
+                            "indicator_code": code,
+                            "observation_period": period,
+                            "period_end_date": end_dt,
+                            "release_date": end_dt,
+                            "value": float(val),
+                            "source_detail": "BIS Statistical API v2 WS_CBPOL (Policy Rate ID)",
+                            "source_url": cfg["source_url"],
+                            "api_endpoint": bis_url,
+                        }
+                    )
+        except Exception as exc:
+            logger.warning("BIS WS_CBPOL primary fetch failed, falling back to BI SDDS: %s", exc)
+
+    # 2) Backup historical monthly series from BI SDDS 14-010 (fills any gap if BIS unavailable)
     try:
         xlsx_bytes = _fetch_bytes(
             session, params["sdds_url"], raw_dir / "sdds_14_010_interest_rates.xlsx", refresh_raw
@@ -691,6 +720,44 @@ def _extract_pmi_bi(
     return records
 
 
+def _extract_reer(
+    session: Any,
+    cfg: dict[str, Any],
+    raw_dir: Path,
+    *,
+    lookback_years: int,
+    refresh_raw: bool,
+) -> list[dict[str, Any]]:
+    """Extract Indonesia Broad Real Effective Exchange Rate (REER) via BIS Statistical API v2."""
+    code = cfg["indicator_code"]
+    bis_url = cfg["params"]["bis_url"]
+    records: list[dict[str, Any]] = []
+    min_year = date.today().year - max(1, lookback_years)
+
+    try:
+        csv_bytes = _fetch_bytes(session, bis_url, raw_dir / "bis_eer_id.csv", refresh_raw)
+        df_bis = pd.read_csv(io.BytesIO(csv_bytes))
+        for _, row in df_bis.iterrows():
+            period = str(row.get("TIME_PERIOD", "")).strip()
+            val = row.get("OBS_VALUE")
+            if re.match(r"^\d{4}-(0[1-9]|1[0-2])$", period) and int(period[:4]) >= min_year and pd.notna(val):
+                records.append(
+                    {
+                        "indicator_code": code,
+                        "observation_period": period,
+                        "value": float(val),
+                        "source_detail": "BIS Statistical API v2 WS_EER (REER Broad ID)",
+                        "source_url": cfg["source_url"],
+                        "api_endpoint": bis_url,
+                    }
+                )
+    except Exception as exc:
+        logger.warning("BIS WS_EER fetch failed: %s", exc)
+
+    logger.info("BI %s: extracted %d observations.", code, len(records))
+    return records
+
+
 def extract_bi_indicators(
     indicator_configs: list[dict[str, Any]],
     repo_root: Path,
@@ -705,6 +772,7 @@ def extract_bi_indicators(
 
     dispatch = {
         "BI_RATE": _extract_bi_rate,
+        "BI_REER_INDEX": _extract_reer,
         "BI_JISDOR_USD_IDR": _extract_jisdor,
         "BI_FX_RESERVES_USD": _extract_fx_reserves,
         "BI_CONSUMER_CONFIDENCE_IKK": _extract_ikk,

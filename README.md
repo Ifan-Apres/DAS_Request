@@ -17,9 +17,12 @@ Macroeconomic shifts directly drive retail/corporate Probability of Default (PD)
 
 ```text
 DAS_Request/
+├── .github/
+│   └── workflows/
+│       └── scheduled_etl.yml     # GitHub Actions release-calendar cron (Days 1-2, 5-6 Qtr, 16)
 ├── config/
-│   ├── bps_indicators.json       # Verified BPS WebAPI var_id, vervar_id, turvar_id, th_codes
-│   └── indicators.yaml           # Centralized indicator metadata registry (21 indicators)
+│   ├── bps_indicators.json       # Verified BPS WebAPI var_id, vervar_id, turvar_id, th_codes (24 vars)
+│   └── indicators.yaml           # Centralized indicator metadata registry (26 indicators)
 ├── data/
 │   ├── raw/                      # Cached raw API/Excel/HTML payloads (by agency)
 │   └── processed/
@@ -28,20 +31,24 @@ DAS_Request/
 │       ├── macro_features_wide.csv        # Closed-Month Wide Matrix (observation_period aligned, < current month)
 │       ├── macro_features_asof_wide.csv   # Point-in-Time As-Of Wide Matrix (release_date <= as_of_date, zero leakage)
 │       ├── macro_features_live_snapshot.csv # Current unfinished month live/nowcast snapshot
-│       └── macro_feature_lineage.csv      # Feature-level audit catalog (source_url & api_endpoint per feature)
+│       ├── macro_feature_lineage.csv      # Feature-level audit catalog (source_url & api_endpoint per feature)
+│       └── etl_freshness_report.json      # Automated freshness & silent-drop regression monitor
 ├── scripts/
-│   └── discover_bps_vars.py      # BPS WebAPI v1 discovery & verification tool
+│   ├── discover_bps_vars.py      # BPS WebAPI v1 discovery & verification tool
+│   ├── run_scheduled_etl.ps1     # Windows Task Scheduler runner aligned to BPS/BI release calendar
+│   └── sync_onedrive.ps1         # Optional manual OneDrive copy helper (excludes .git & secrets)
 ├── src/
 │   ├── extractors/
 │   │   ├── http_utils.py         # Browser session, polite throttling, 429/5xx exponential backoff
 │   │   ├── bps_extractor.py      # BPS WebAPI v1 extractor
-│   │   ├── bi_extractor.py       # Bank Indonesia SDDS Excel, web tables & report PDF extractor
+│   │   ├── bi_extractor.py       # BIS Statistical API v2 (WS_CBPOL, WS_EER), BI SDDS Excel & report extractor
 │   │   └── kemenkeu_extractor.py # Kemenkeu APBN (SDDS) & SBN 10Y Yield extractor
 │   ├── transformers/
 │   │   ├── normalizer.py         # Indonesian formatting parser, Pydantic v2 validation, anti-leakage
-│   │   └── feature_builder.py    # Wide pivot, quarterly/semiannual ffill, delta_3m/6m & YoY features
+│   │   └── feature_builder.py    # Wide pivot, As-Of Point-in-Time pivot, __yoy_pct/__yoy_diff, lineage
 │   └── storage/
-│       └── exporter.py           # Atomic idempotent CSV + Parquet writer with integrity assertions
+│       ├── exporter.py           # Atomic idempotent CSV + Parquet writer with integrity assertions
+│       └── monitor.py            # Freshness & silent-drop row-count regression monitor
 ├── main.py                       # CLI orchestrator (--source, --lookback-years, --refresh-raw)
 ├── requirements.txt
 ├── .env.example
@@ -77,6 +84,17 @@ python main.py --source kemenkeu --lookback-years 10
 # Bypass data/raw/ cache and re-fetch live sources
 python main.py --source all --lookback-years 10 --refresh-raw
 ```
+
+### 4. Automated Release-Calendar Scheduling
+Follows official BPS/BI publication dates (Day 1–2 `12:30 WIB` Inflasi & NTP, Day 5–6 Feb/May/Aug/Nov `13:00 WIB` PDB & TPT, Day 16 `14:00 WIB` Trade & Real Sector):
+```powershell
+# Run locally using automatic calendar detection
+.\scripts\run_scheduled_etl.ps1 -ScheduleMode auto
+
+# Optional: register Windows Task Scheduler jobs
+.\scripts\run_scheduled_etl.ps1 -RegisterTasks
+```
+For cloud automation, `.github/workflows/scheduled_etl.yml` runs the same schedule on GitHub Actions using the `BPS_API_KEY` repository secret. Every run writes `data/processed/etl_freshness_report.json` to flag silent drops (`ROW_COUNT_DROP`) or stale feeds (`STALE_INDICATOR`).
 
 ---
 
@@ -140,7 +158,12 @@ Feature-level data lineage table containing 1 row per numeric feature column (`b
 | `BPS_EXPORT_TOTAL_USD` | BPS | `external_trade` | `monthly` | `Juta US$` |
 | `BPS_IMPORT_TOTAL_USD` | BPS | `external_trade` | `monthly` | `Juta US$` |
 | `BPS_TRADE_BALANCE_USD` | BPS | `external_trade` | `monthly` | `Juta US$` |
-| `BI_RATE` | Bank Indonesia | `monetary_policy` | `monthly` | `% p.a.` |
+| `BPS_INFLATION_TRANSPORT_YOY` | BPS | `inflation_transport` | `monthly` | `% (YoY)` |
+| `BPS_CPI_TRANSPORT_INDEX` | BPS | `inflation_transport` | `monthly` | `Index (2022=100)` |
+| `BPS_INDUSTRIAL_PROD_MONTHLY` | BPS | `manufacturing` | `monthly` | `Index (2010=100)` |
+| `BPS_INDUSTRIAL_PROD_QUARTERLY` | BPS | `manufacturing` | `quarterly` | `Index (2010=100)` |
+| `BI_RATE` | Bank Indonesia (BIS WS_CBPOL + BI SDDS) | `monetary_policy` | `monthly` | `% p.a.` |
+| `BI_REER_INDEX` | Bank Indonesia (BIS WS_EER) | `exchange_rate` | `monthly` | `Index (2020=100)` |
 | `BI_JISDOR_USD_IDR` | Bank Indonesia | `exchange_rate` | `monthly` | `IDR/USD` |
 | `BI_FX_RESERVES_USD` | Bank Indonesia | `external_sector` | `monthly` | `Juta US$` |
 | `BI_CONSUMER_CONFIDENCE_IKK` | Bank Indonesia | `sentiment` | `monthly` | `Index` |

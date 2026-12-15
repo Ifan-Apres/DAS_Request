@@ -37,6 +37,7 @@ TARGET_SUBJECT_KEYWORDS: dict[str, tuple[str, ...]] = {
     "tenaga_kerja": ("tenaga kerja",),
     "ntp": ("nilai tukar petani",),
     "ekspor_impor": ("ekspor-impor",),
+    "industri_besar_sedang": ("industri besar dan sedang",),
 }
 
 
@@ -118,6 +119,45 @@ INDICATOR_SPECS: tuple[IndicatorSpec, ...] = (
         ),
         vervar_match_patterns=(r"^indonesia$",),
         turvar_match_patterns=(r"^makanan, minuman dan tembakau$", r"^makanan$"),
+    ),
+    IndicatorSpec(
+        domain_key="inflasi",
+        indicator_key="inflasi_transportasi_yoy",
+        description="Inflasi Tahunan (Y-on-Y) Kelompok 06 Transportasi (2022=100)",
+        subject_keys=("inflasi",),
+        title_patterns=(
+            r"^inflasi tahunan \(y-on-y\) \(2022=100\) menurut kelompok dan sub kelompok 06 transportasi$",
+        ),
+        vervar_match_patterns=(r"^indonesia$",),
+        turvar_match_patterns=(r"^transportasi$",),
+    ),
+    IndicatorSpec(
+        domain_key="inflasi",
+        indicator_key="ihk_transportasi",
+        description="Indeks Harga Konsumen (IHK) Kelompok 06 Transportasi (2022=100)",
+        subject_keys=("inflasi",),
+        title_patterns=(
+            r"^indeks harga konsumen \(2022=100\) menurut kelompok dan sub kelompok 06 transportasi$",
+        ),
+        vervar_match_patterns=(r"^indonesia$",),
+        turvar_match_patterns=(r"^transportasi$",),
+    ),
+    # --- 1b. Sektor Riil: Indeks Produksi Industri Besar & Sedang (IBS) ---
+    IndicatorSpec(
+        domain_key="sektor_riil",
+        indicator_key="ibs_bulanan",
+        description="Indeks Produksi Industri Besar dan Sedang (IBS) Bulanan (2010=100)",
+        subject_keys=("industri_besar_sedang",),
+        title_patterns=(r"^ibs bulanan \(2010=100\)$",),
+        vervar_match_patterns=(r"^indeks produksi$",),
+    ),
+    IndicatorSpec(
+        domain_key="sektor_riil",
+        indicator_key="ibs_triwulanan",
+        description="Indeks Produksi Industri Besar dan Sedang (IBS) Triwulanan (2010=100)",
+        subject_keys=("industri_besar_sedang",),
+        title_patterns=(r"^ibs triwulanan \(2010=100\)$",),
+        vervar_match_patterns=(r"^indeks produksi$",),
     ),
     # --- 2. Pertumbuhan Ekonomi / PDB (YoY, QoQ, Lapangan Usaha, Pengeluaran) ---
     IndicatorSpec(

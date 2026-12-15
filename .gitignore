@@ -23,9 +23,10 @@ env/
 *.joblib
 *.h5
 
-# OS noise
+# OS & runtime log noise
 .DS_Store
 Thumbs.db
+logs/
 
 # Explicitly allow structured data outputs
 !data/

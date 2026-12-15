@@ -15,6 +15,7 @@ from src.extractors.bi_extractor import extract_bi_indicators
 from src.extractors.bps_extractor import extract_bps_indicators
 from src.extractors.kemenkeu_extractor import extract_kemenkeu_indicators
 from src.storage.exporter import export_datasets
+from src.storage.monitor import write_freshness_report
 from src.transformers.feature_builder import (
     build_asof_wide_features,
     build_feature_lineage,
@@ -167,6 +168,7 @@ def main() -> int:
         lineage_df,
         processed_dir,
     )
+    paths["freshness_report_json"] = write_freshness_report(long_df, cfg_by_code, processed_dir)
 
     logger.info("Pipeline completed successfully.")
     for label, path in paths.items():

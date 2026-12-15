@@ -1,0 +1,245 @@
+{
+  "generated_at_utc": "2026-12-15T03:39:39.625708+00:00",
+  "as_of_date": "2026-12-15",
+  "overall_status": "OK",
+  "total_configured_indicators": 26,
+  "total_long_rows": 2277,
+  "alert_count": 0,
+  "alerts": [],
+  "indicators": {
+    "BI_CONSUMER_CONFIDENCE_IKK": {
+      "count": 3,
+      "min_period": "2026-09",
+      "max_period": "2026-11",
+      "latest_release_date": "2026-12-08",
+      "age_days": 15,
+      "source_agency": "Bank Indonesia",
+      "status": "OK"
+    },
+    "BI_FX_RESERVES_USD": {
+      "count": 131,
+      "min_period": "2016-01",
+      "max_period": "2026-11",
+      "latest_release_date": "2026-11-30",
+      "age_days": 15,
+      "source_agency": "Bank Indonesia",
+      "status": "OK"
+    },
+    "BI_JISDOR_USD_IDR": {
+      "count": 132,
+      "min_period": "2016-01",
+      "max_period": "2026-12",
+      "latest_release_date": "2026-12-31",
+      "age_days": -16,
+      "source_agency": "Bank Indonesia",
+      "status": "OK"
+    },
+    "BI_PMI_MANUFACTURING": {
+      "count": 39,
+      "min_period": "2017-Q1",
+      "max_period": "2026-Q3",
+      "latest_release_date": "2026-10-15",
+      "age_days": 76,
+      "source_agency": "Bank Indonesia",
+      "status": "OK"
+    },
+    "BI_RATE": {
+      "count": 131,
+      "min_period": "2016-01",
+      "max_period": "2026-11",
+      "latest_release_date": "2026-11-30",
+      "age_days": 15,
+      "source_agency": "Bank Indonesia",
+      "status": "OK"
+    },
+    "BI_REER_INDEX": {
+      "count": 130,
+      "min_period": "2016-01",
+      "max_period": "2026-10",
+      "latest_release_date": "2026-11-20",
+      "age_days": 45,
+      "source_agency": "Bank Indonesia",
+      "status": "OK"
+    },
+    "BPS_CPI_TRANSPORT_INDEX": {
+      "count": 35,
+      "min_period": "2024-01",
+      "max_period": "2026-11",
+      "latest_release_date": "2026-12-01",
+      "age_days": 15,
+      "source_agency": "BPS",
+      "status": "OK"
+    },
+    "BPS_EXPORT_TOTAL_USD": {
+      "count": 130,
+      "min_period": "2016-01",
+      "max_period": "2026-10",
+      "latest_release_date": "2026-12-01",
+      "age_days": 45,
+      "source_agency": "BPS",
+      "status": "OK"
+    },
+    "BPS_GDP_CONSTANT_IDR": {
+      "count": 43,
+      "min_period": "2016-Q1",
+      "max_period": "2026-Q3",
+      "latest_release_date": "2026-11-05",
+      "age_days": 76,
+      "source_agency": "BPS",
+      "status": "OK"
+    },
+    "BPS_GDP_GROWTH_QOQ": {
+      "count": 43,
+      "min_period": "2016-Q1",
+      "max_period": "2026-Q3",
+      "latest_release_date": "2026-11-05",
+      "age_days": 76,
+      "source_agency": "BPS",
+      "status": "OK"
+    },
+    "BPS_GDP_GROWTH_YOY": {
+      "count": 43,
+      "min_period": "2016-Q1",
+      "max_period": "2026-Q3",
+      "latest_release_date": "2026-11-05",
+      "age_days": 76,
+      "source_agency": "BPS",
+      "status": "OK"
+    },
+    "BPS_IMPORT_TOTAL_USD": {
+      "count": 130,
+      "min_period": "2016-01",
+      "max_period": "2026-10",
+      "latest_release_date": "2026-12-01",
+      "age_days": 45,
+      "source_agency": "BPS",
+      "status": "OK"
+    },
+    "BPS_INDUSTRIAL_PROD_MONTHLY": {
+      "count": 129,
+      "min_period": "2016-01",
+      "max_period": "2026-09",
+      "latest_release_date": "2026-11-30",
+      "age_days": 76,
+      "source_agency": "BPS",
+      "status": "OK"
+    },
+    "BPS_INDUSTRIAL_PROD_QUARTERLY": {
+      "count": 43,
+      "min_period": "2016-Q1",
+      "max_period": "2026-Q3",
+      "latest_release_date": "2026-11-30",
+      "age_days": 76,
+      "source_agency": "BPS",
+      "status": "OK"
+    },
+    "BPS_INFLATION_FOOD_MTM": {
+      "count": 35,
+      "min_period": "2024-01",
+      "max_period": "2026-11",
+      "latest_release_date": "2026-12-01",
+      "age_days": 15,
+      "source_agency": "BPS",
+      "status": "OK"
+    },
+    "BPS_INFLATION_FOOD_YOY": {
+      "count": 35,
+      "min_period": "2024-01",
+      "max_period": "2026-11",
+      "latest_release_date": "2026-12-01",
+      "age_days": 15,
+      "source_agency": "BPS",
+      "status": "OK"
+    },
+    "BPS_INFLATION_MTM": {
+      "count": 131,
+      "min_period": "2016-01",
+      "max_period": "2026-11",
+      "latest_release_date": "2026-12-01",
+      "age_days": 15,
+      "source_agency": "BPS",
+      "status": "OK"
+    },
+    "BPS_INFLATION_TRANSPORT_YOY": {
+      "count": 35,
+      "min_period": "2024-01",
+      "max_period": "2026-11",
+      "latest_release_date": "2026-12-01",
+      "age_days": 15,
+      "source_agency": "BPS",
+      "status": "OK"
+    },
+    "BPS_INFLATION_YOY": {
+      "count": 131,
+      "min_period": "2016-01",
+      "max_period": "2026-11",
+      "latest_release_date": "2026-12-01",
+      "age_days": 15,
+      "source_agency": "BPS",
+      "status": "OK"
+    },
+    "BPS_NTP_INDEX": {
+      "count": 95,
+      "min_period": "2019-01",
+      "max_period": "2026-11",
+      "latest_release_date": "2026-12-01",
+      "age_days": 15,
+      "source_agency": "BPS",
+      "status": "OK"
+    },
+    "BPS_TRADE_BALANCE_USD": {
+      "count": 130,
+      "min_period": "2016-01",
+      "max_period": "2026-10",
+      "latest_release_date": "2026-12-01",
+      "age_days": 45,
+      "source_agency": "BPS",
+      "status": "OK"
+    },
+    "BPS_UNEMPLOYMENT_TPT": {
+      "count": 22,
+      "min_period": "2016-02",
+      "max_period": "2026-08",
+      "latest_release_date": "2026-11-06",
+      "age_days": 106,
+      "source_agency": "BPS",
+      "status": "OK"
+    },
+    "KEMENKEU_APBN_BALANCE_IDR": {
+      "count": 130,
+      "min_period": "2016-01",
+      "max_period": "2026-10",
+      "latest_release_date": "2026-11-30",
+      "age_days": 45,
+      "source_agency": "Kemenkeu",
+      "status": "OK"
+    },
+    "KEMENKEU_APBN_EXPENDITURE_IDR": {
+      "count": 130,
+      "min_period": "2016-01",
+      "max_period": "2026-10",
+      "latest_release_date": "2026-11-30",
+      "age_days": 45,
+      "source_agency": "Kemenkeu",
+      "status": "OK"
+    },
+    "KEMENKEU_APBN_REVENUE_IDR": {
+      "count": 130,
+      "min_period": "2016-01",
+      "max_period": "2026-10",
+      "latest_release_date": "2026-11-30",
+      "age_days": 45,
+      "source_agency": "Kemenkeu",
+      "status": "OK"
+    },
+    "KEMENKEU_SBN_10Y_YIELD": {
+      "count": 111,
+      "min_period": "2016-01",
+      "max_period": "2026-12",
+      "latest_release_date": "2026-12-31",
+      "age_days": -16,
+      "source_agency": "Kemenkeu",
+      "status": "OK"
+    }
+  }
+}
