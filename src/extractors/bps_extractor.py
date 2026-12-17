@@ -56,17 +56,40 @@ def _load_or_fetch_bps_year(
         return json.loads(cache_file.read_text(encoding="utf-8"))
 
     url = BPS_DATA_URL.format(var_id=var_id, th_id=th_id, api_key=api_key)
-    resp = request_with_retry(
-        session,
-        "GET",
-        url,
-        timeout=25,
-        polite_delay=0.5,
-        redact_token=api_key,
-    )
-    payload = resp.json()
+    try:
+        resp = request_with_retry(
+            session,
+            "GET",
+            url,
+            timeout=25,
+            polite_delay=0.5,
+            redact_token=api_key,
+        )
+        payload = resp.json()
+    except Exception as exc:
+        if cache_file.exists():
+            safe_err = str(exc).replace(api_key, "***")
+            logger.warning(
+                "BPS live fetch failed for var=%s th=%s (%s); falling back to cached file.",
+                var_id,
+                th_id,
+                safe_err,
+            )
+            return json.loads(cache_file.read_text(encoding="utf-8"))
+        raise
+
     if payload.get("status") == "OK":
         cache_file.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        return payload
+
+    if cache_file.exists():
+        logger.warning(
+            "BPS response status=%s for var=%s th=%s; falling back to cached file.",
+            payload.get("status"),
+            var_id,
+            th_id,
+        )
+        return json.loads(cache_file.read_text(encoding="utf-8"))
     return payload
 
 
@@ -126,12 +149,15 @@ def extract_bps_indicators(
     *,
     lookback_years: int = 10,
     refresh_raw: bool = False,
+    refresh_recent_years: int = 0,
 ) -> list[dict[str, Any]]:
     """Extract historical time series from BPS WebAPI for all configured BPS indicators."""
     load_dotenv(repo_root / ".env")
     api_key = os.getenv("BPS_API_KEY", "").strip()
     if not api_key:
-        raise RuntimeError("BPS_API_KEY missing in .env; cannot run BPS extractor.")
+        raise RuntimeError(
+            "BPS_API_KEY not found in environment variables (e.g., GitHub Secrets) or .env; cannot run BPS extractor."
+        )
 
     bps_map_path = repo_root / "config" / "bps_indicators.json"
     if not bps_map_path.exists():
@@ -169,6 +195,11 @@ def extract_bps_indicators(
 
         max_year = max(int(t["year"]) for t in th_codes if str(t.get("year", "")).isdigit())
         min_year = max_year - max(1, lookback_years)
+        recent_min_year = (
+            max_year - max(1, refresh_recent_years) + 1
+            if refresh_recent_years > 0
+            else max_year + 1
+        )
         if global_min_year is None or min_year < global_min_year:
             global_min_year = min_year
 
@@ -187,11 +218,14 @@ def extract_bps_indicators(
             year_str = str(th_entry["year"])
             yr_int = int(year_str)
             cache_key = (var_id, th_id)
+            should_refresh = refresh_raw or (
+                refresh_recent_years > 0 and yr_int >= recent_min_year
+            )
 
             try:
                 if cache_key not in memory_cache:
                     memory_cache[cache_key] = _load_or_fetch_bps_year(
-                        session, api_key, var_id, th_id, raw_dir, refresh_raw
+                        session, api_key, var_id, th_id, raw_dir, should_refresh
                     )
                 payload = memory_cache[cache_key]
             except Exception as exc:

@@ -68,7 +68,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--refresh-raw",
         action="store_true",
-        help="Bypass cached files in data/raw/ and re-fetch from remote sources.",
+        help="Bypass all cached files in data/raw/ and re-fetch all historical periods from remote sources.",
+    )
+    parser.add_argument(
+        "--refresh-recent",
+        action="store_true",
+        help=(
+            "Refresh only recent BPS years (latest 2 years) plus BI/Kemenkeu live endpoints "
+            "with cache-safe fallback; preserves historical BPS cache."
+        ),
     )
     parser.add_argument(
         "--log-level",
@@ -95,6 +103,9 @@ def main() -> int:
         ["bps", "bi", "kemenkeu"] if args.source == "all" else [args.source]
     )
 
+    bps_recent_years = 2 if (args.refresh_recent and not args.refresh_raw) else 0
+    non_bps_refresh = bool(args.refresh_raw or args.refresh_recent)
+
     raw_rows: list[dict[str, Any]] = []
     for src in selected_sources:
         agency_name = SOURCE_AGENCY_MAP[src]
@@ -112,6 +123,7 @@ def main() -> int:
                     repo_root,
                     lookback_years=args.lookback_years,
                     refresh_raw=args.refresh_raw,
+                    refresh_recent_years=bps_recent_years,
                 )
             )
         elif src == "bi":
@@ -120,7 +132,7 @@ def main() -> int:
                     src_configs,
                     repo_root,
                     lookback_years=args.lookback_years,
-                    refresh_raw=args.refresh_raw,
+                    refresh_raw=non_bps_refresh,
                 )
             )
         elif src == "kemenkeu":
@@ -129,7 +141,7 @@ def main() -> int:
                     src_configs,
                     repo_root,
                     lookback_years=args.lookback_years,
-                    refresh_raw=args.refresh_raw,
+                    refresh_raw=non_bps_refresh,
                 )
             )
 

@@ -25,6 +25,15 @@ on:
         required: true
         default: "10"
         type: string
+      refresh_mode:
+        description: "Cache refresh mode (recent=last 2y BPS + live BI/Kemenkeu, full=all raw, cached=offline)"
+        required: true
+        default: "recent"
+        type: choice
+        options:
+          - recent
+          - full
+          - cached
 
 permissions:
   contents: write
@@ -34,10 +43,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: "pip"
@@ -45,21 +54,57 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Check endpoint reachability from runner
+        run: |
+          python - <<'EOF'
+          import urllib.error
+          import urllib.request
+
+          endpoints = [
+              ("BPS WebAPI", "https://webapi.bps.go.id/v1/api/list/model/var/domain/0000"),
+              ("BIS API v2", "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/M.ID?lastNObservations=1&format=csv"),
+              ("Bank Indonesia", "https://www.bi.go.id/id/statistik/indikator/bi-rate.aspx"),
+              ("OECD SDMX", "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_FINMARK,4.0/IDN.M.IRLT.PA.....?lastNObservations=1&format=csvfilewithlabels"),
+              ("ADB AsianBondsOnline", "https://asianbondsonline.adb.org/indonesia/"),
+          ]
+          for label, url in endpoints:
+              try:
+                  req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                  with urllib.request.urlopen(req, timeout=10) as resp:
+                      print(f"[OK]   {label}: HTTP {resp.status}")
+              except urllib.error.HTTPError as exc:
+                  print(f"[HTTP] {label}: HTTP {exc.code}")
+              except Exception as exc:
+                  print(f"[WARN] {label}: {type(exc).__name__}: {exc}")
+          EOF
+
       - name: Run Macroeconomic ETL Pipeline
         env:
           BPS_API_KEY: ${{ secrets.BPS_API_KEY }}
         run: |
           SOURCE="${{ github.event.inputs.source || 'all' }}"
           LOOKBACK="${{ github.event.inputs.lookback_years || '10' }}"
-          python main.py --source "$SOURCE" --lookback-years "$LOOKBACK" --refresh-raw
+          REFRESH_MODE="${{ github.event.inputs.refresh_mode || 'recent' }}"
+          EXTRA_ARGS=""
+          if [ "$REFRESH_MODE" = "recent" ]; then
+            EXTRA_ARGS="--refresh-recent"
+          elif [ "$REFRESH_MODE" = "full" ]; then
+            EXTRA_ARGS="--refresh-raw"
+          fi
+          python main.py --source "$SOURCE" --lookback-years "$LOOKBACK" $EXTRA_ARGS
 
       - name: Commit updated processed datasets if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/processed/
+          shopt -s nullglob
+          git add data/processed/ data/raw/bps/ data/raw/kemenkeu/
+          for f in data/raw/bi/bis_*.csv data/raw/bi/sdds_*.xlsx data/raw/bi/bi_*_history.json; do
+            git add "$f"
+          done
           if ! git diff --cached --quiet; then
             git commit -m "chore(data): scheduled macroeconomic dataset refresh ($(date -u +'%Y-%m-%d'))"
+            git pull --rebase origin main
             git push
           else
             echo "No dataset changes to commit."

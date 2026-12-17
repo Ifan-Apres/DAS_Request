@@ -58,12 +58,25 @@ def _fetch_bytes(
         if not expect_pdf or data.startswith(b"%PDF"):
             return data
 
-    resp = request_with_retry(session, "GET", url, timeout=30, polite_delay=0.35)
-    resp.raise_for_status()
-    if expect_pdf and not resp.content.startswith(b"%PDF"):
-        raise ValueError(f"Expected PDF from {url}, received {resp.content[:24]!r}")
-    cache_path.write_bytes(resp.content)
-    return resp.content
+    try:
+        resp = request_with_retry(session, "GET", url, timeout=30, polite_delay=0.35)
+        resp.raise_for_status()
+        if expect_pdf and not resp.content.startswith(b"%PDF"):
+            raise ValueError(f"Expected PDF from {url}, received {resp.content[:24]!r}")
+        cache_path.write_bytes(resp.content)
+        return resp.content
+    except Exception as exc:
+        if cache_path.exists():
+            cached = cache_path.read_bytes()
+            if not expect_pdf or cached.startswith(b"%PDF"):
+                logger.warning(
+                    "Live fetch failed for %s (%s); falling back to cached file %s.",
+                    url,
+                    exc,
+                    cache_path.name,
+                )
+                return cached
+        raise
 
 
 def _extract_bi_rate(
@@ -500,10 +513,18 @@ def _extract_ikk(
 ) -> list[dict[str, Any]]:
     code = cfg["indicator_code"]
     cache_json = raw_dir / "bi_ikk_history.json"
-    if cache_json.exists() and not refresh_raw:
-        cached = json.loads(cache_json.read_text(encoding="utf-8"))
-        logger.info("BI %s: loaded %d cached observations.", code, len(cached))
-        return cached
+    existing_cached: list[dict[str, Any]] = []
+    if cache_json.exists():
+        try:
+            loaded = json.loads(cache_json.read_text(encoding="utf-8"))
+            if isinstance(loaded, list):
+                existing_cached = loaded
+        except Exception as exc:
+            logger.warning("Failed to read cached %s (%s); ignoring.", cache_json.name, exc)
+
+    if existing_cached and not refresh_raw:
+        logger.info("BI %s: loaded %d cached observations.", code, len(existing_cached))
+        return existing_cached
 
     records: list[dict[str, Any]] = []
     seen_periods: set[str] = set()
@@ -625,12 +646,29 @@ def _extract_ikk(
                 month = 12
                 year -= 1
 
-    if records:
-        cache_json.parent.mkdir(parents=True, exist_ok=True)
-        cache_json.write_text(json.dumps(records, indent=2), encoding="utf-8")
+    if not records:
+        if existing_cached:
+            logger.warning(
+                "BI %s live fetch returned 0 observations; falling back to %d cached records.",
+                code,
+                len(existing_cached),
+            )
+            return existing_cached
+        logger.info("BI %s: extracted 0 native BI IKK observations.", code)
+        return []
 
-    logger.info("BI %s: extracted %d native BI IKK observations.", code, len(records))
-    return records
+    merged_by_period: dict[str, dict[str, Any]] = {
+        str(r["observation_period"]): r for r in existing_cached if r.get("observation_period")
+    }
+    for r in records:
+        merged_by_period[str(r["observation_period"])] = r
+    merged = [merged_by_period[k] for k in sorted(merged_by_period.keys())]
+
+    cache_json.parent.mkdir(parents=True, exist_ok=True)
+    cache_json.write_text(json.dumps(merged, indent=2), encoding="utf-8")
+
+    logger.info("BI %s: extracted %d native BI IKK observations (%d live).", code, len(merged), len(records))
+    return merged
 
 
 def _extract_pmi_bi(
@@ -646,6 +684,23 @@ def _extract_pmi_bi(
     records: list[dict[str, Any]] = []
     min_year = date.today().year - max(1, lookback_years)
 
+    cache_json = raw_dir / "bi_pmi_history.json"
+    existing_cached: list[dict[str, Any]] = []
+    if cache_json.exists():
+        try:
+            loaded = json.loads(cache_json.read_text(encoding="utf-8"))
+            if isinstance(loaded, list):
+                existing_cached = loaded
+        except Exception as exc:
+            logger.warning("Failed to read cached %s (%s); ignoring.", cache_json.name, exc)
+
+    if existing_cached and not refresh_raw:
+        filtered = [
+            r for r in existing_cached if int(str(r["observation_period"])[:4]) >= min_year
+        ]
+        logger.info("BI %s: loaded %d cached observations.", code, len(filtered))
+        return filtered
+
     try:
         listing_bytes = _fetch_bytes(
             session, params["web_url"], raw_dir / "bi_pmi_listing.html", refresh_raw
@@ -658,66 +713,91 @@ def _extract_pmi_bi(
         ]
         if not report_pages:
             logger.warning("No PMI-BI report page links found on listing page.")
-            return []
-
-        latest_page_bytes = _fetch_bytes(
-            session, report_pages[0], raw_dir / "bi_pmi_latest_page.html", refresh_raw
-        )
-        sp_page = BeautifulSoup(latest_page_bytes.decode("utf-8", errors="replace"), "lxml")
-        pdf_href = next(
-            (a["href"] for a in sp_page.find_all("a", href=True) if "pmi-" in a["href"].lower() and a["href"].lower().endswith(".pdf")),
-            None,
-        )
-        if not pdf_href:
-            logger.warning("No PMI-BI PDF link found on %s", report_pages[0])
-            return []
-
-        pdf_url = urljoin("https://www.bi.go.id", pdf_href)
-        pdf_bytes = _fetch_bytes(
-            session, pdf_url, raw_dir / "bi_pmi_latest.pdf", refresh_raw, expect_pdf=True
-        )
-        reader = PdfReader(io.BytesIO(pdf_bytes))
-
-        # Parse Lampiran Table 1 ("Prompt Manufacturing Index - BI")
-        current_year: int | None = None
-        for page in reader.pages:
-            txt = page.extract_text() or ""
-            if "tabel 1" not in txt.lower() or "prompt manufacturing index" not in txt.lower():
-                continue
-            for line in txt.splitlines():
-                line_s = line.strip()
-                # Skip forecast rows marked with '*' (e.g. "IV* 54,24 ...")
-                if "*" in line_s:
-                    continue
-                m = re.match(
-                    r"^(?:(\d{4})\s+)?(I|II|III|IV)\s+"
-                    r"(\d{2},\d{2})\s+(\d{2},\d{2})\s+(\d{2},\d{2})\s+(\d{2},\d{2})\s+(\d{2},\d{2})\s+(\d{2},\d{2})$",
-                    line_s,
+        else:
+            latest_page_bytes = _fetch_bytes(
+                session, report_pages[0], raw_dir / "bi_pmi_latest_page.html", refresh_raw
+            )
+            sp_page = BeautifulSoup(latest_page_bytes.decode("utf-8", errors="replace"), "lxml")
+            pdf_href = next(
+                (a["href"] for a in sp_page.find_all("a", href=True) if "pmi-" in a["href"].lower() and a["href"].lower().endswith(".pdf")),
+                None,
+            )
+            if not pdf_href:
+                logger.warning("No PMI-BI PDF link found on %s", report_pages[0])
+            else:
+                pdf_url = urljoin("https://www.bi.go.id", pdf_href)
+                pdf_bytes = _fetch_bytes(
+                    session, pdf_url, raw_dir / "bi_pmi_latest.pdf", refresh_raw, expect_pdf=True
                 )
-                if not m:
-                    continue
-                if m.group(1):
-                    current_year = int(m.group(1))
-                if current_year is None or current_year < min_year:
-                    continue
-                q_code = ROMAN_QUARTER[m.group(2)]
-                pmi_val = parse_indonesian_number(m.group(8))
-                if pmi_val is not None:
-                    records.append(
-                        {
-                            "indicator_code": code,
-                            "observation_period": f"{current_year}-{q_code}",
-                            "value": pmi_val,
-                            "source_detail": f"BI PMI Report PDF ({Path(pdf_url).name})",
-                            "source_url": report_pages[0],
-                            "api_endpoint": pdf_url,
-                        }
-                    )
+                reader = PdfReader(io.BytesIO(pdf_bytes))
+
+                # Parse Lampiran Table 1 ("Prompt Manufacturing Index - BI")
+                current_year: int | None = None
+                for page in reader.pages:
+                    txt = page.extract_text() or ""
+                    if "tabel 1" not in txt.lower() or "prompt manufacturing index" not in txt.lower():
+                        continue
+                    for line in txt.splitlines():
+                        line_s = line.strip()
+                        # Skip forecast rows marked with '*' (e.g. "IV* 54,24 ...")
+                        if "*" in line_s:
+                            continue
+                        m = re.match(
+                            r"^(?:(\d{4})\s+)?(I|II|III|IV)\s+"
+                            r"(\d{2},\d{2})\s+(\d{2},\d{2})\s+(\d{2},\d{2})\s+(\d{2},\d{2})\s+(\d{2},\d{2})\s+(\d{2},\d{2})$",
+                            line_s,
+                        )
+                        if not m:
+                            continue
+                        if m.group(1):
+                            current_year = int(m.group(1))
+                        if current_year is None or current_year < min_year:
+                            continue
+                        q_code = ROMAN_QUARTER[m.group(2)]
+                        pmi_val = parse_indonesian_number(m.group(8))
+                        if pmi_val is not None:
+                            records.append(
+                                {
+                                    "indicator_code": code,
+                                    "observation_period": f"{current_year}-{q_code}",
+                                    "value": pmi_val,
+                                    "source_detail": f"BI PMI Report PDF ({Path(pdf_url).name})",
+                                    "source_url": report_pages[0],
+                                    "api_endpoint": pdf_url,
+                                }
+                            )
     except Exception as exc:
         logger.warning("BI PMI-BI extraction failed: %s", exc)
 
-    logger.info("BI %s: extracted %d observations.", code, len(records))
-    return records
+    if not records:
+        if existing_cached:
+            filtered = [
+                r for r in existing_cached if int(str(r["observation_period"])[:4]) >= min_year
+            ]
+            logger.warning(
+                "BI %s live extraction returned 0 observations; falling back to %d cached records.",
+                code,
+                len(filtered),
+            )
+            return filtered
+        logger.info("BI %s: extracted 0 observations.", code)
+        return []
+
+    merged_by_period: dict[str, dict[str, Any]] = {
+        str(r["observation_period"]): r for r in existing_cached if r.get("observation_period")
+    }
+    for r in records:
+        merged_by_period[str(r["observation_period"])] = r
+    merged = [merged_by_period[k] for k in sorted(merged_by_period.keys())]
+
+    cache_json.parent.mkdir(parents=True, exist_ok=True)
+    cache_json.write_text(json.dumps(merged, indent=2), encoding="utf-8")
+
+    filtered_out = [
+        r for r in merged if int(str(r["observation_period"])[:4]) >= min_year
+    ]
+    logger.info("BI %s: extracted %d observations (%d live).", code, len(filtered_out), len(records))
+    return filtered_out
 
 
 def _extract_reer(

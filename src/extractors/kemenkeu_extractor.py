@@ -28,10 +28,21 @@ def _fetch_bytes(
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     if cache_path.exists() and not refresh_raw:
         return cache_path.read_bytes()
-    resp = request_with_retry(session, "GET", url, timeout=30, polite_delay=0.3)
-    resp.raise_for_status()
-    cache_path.write_bytes(resp.content)
-    return resp.content
+    try:
+        resp = request_with_retry(session, "GET", url, timeout=30, polite_delay=0.3)
+        resp.raise_for_status()
+        cache_path.write_bytes(resp.content)
+        return resp.content
+    except Exception as exc:
+        if cache_path.exists():
+            logger.warning(
+                "Live fetch failed for %s (%s); falling back to cached file %s.",
+                url,
+                exc,
+                cache_path.name,
+            )
+            return cache_path.read_bytes()
+        raise
 
 
 def _extract_sbn_10y_yield(

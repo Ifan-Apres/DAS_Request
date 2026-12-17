@@ -87,9 +87,9 @@ if ($ScheduleMode -eq "auto") {
 $pyArgs = @((Join-Path $RepoRoot "main.py"), "--lookback-years", "$LookbackYears")
 switch ($effectiveMode) {
     "daily_check"       { $pyArgs += @("--source", "all") }
-    "inflasi_ntp"       { $pyArgs += @("--source", "all", "--refresh-raw") }
-    "pdb_tpt"           { $pyArgs += @("--source", "bps", "--refresh-raw") }
-    "trade_sektor_riil" { $pyArgs += @("--source", "all", "--refresh-raw") }
+    "inflasi_ntp"       { $pyArgs += @("--source", "all", "--refresh-recent") }
+    "pdb_tpt"           { $pyArgs += @("--source", "bps", "--refresh-recent") }
+    "trade_sektor_riil" { $pyArgs += @("--source", "all", "--refresh-recent") }
     "full_refresh"      { $pyArgs += @("--source", "all", "--refresh-raw") }
 }
 
