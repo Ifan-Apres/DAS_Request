@@ -1,72 +1,129 @@
 {
-  "generated_at_utc": "2026-12-17T02:26:53.621382+00:00",
-  "as_of_date": "2026-12-17",
-  "overall_status": "OK",
+  "generated_at_utc": "2027-01-01T13:55:52.405820+00:00",
+  "as_of_date": "2027-01-01",
+  "overall_status": "WARN",
   "total_configured_indicators": 26,
-  "total_long_rows": 2278,
-  "alert_count": 0,
-  "alerts": [],
+  "total_long_rows": 2185,
+  "alert_count": 8,
+  "alerts": [
+    {
+      "type": "ROW_COUNT_DROP",
+      "indicator_code": "BI_FX_RESERVES_USD",
+      "prev_count": 131,
+      "current_count": 119,
+      "message": "Silent-drop warning for BI_FX_RESERVES_USD: observation count fell from 131 to 119."
+    },
+    {
+      "type": "ROW_COUNT_DROP",
+      "indicator_code": "BI_JISDOR_USD_IDR",
+      "prev_count": 132,
+      "current_count": 120,
+      "message": "Silent-drop warning for BI_JISDOR_USD_IDR: observation count fell from 132 to 120."
+    },
+    {
+      "type": "ROW_COUNT_DROP",
+      "indicator_code": "BI_RATE",
+      "prev_count": 132,
+      "current_count": 120,
+      "message": "Silent-drop warning for BI_RATE: observation count fell from 132 to 120."
+    },
+    {
+      "type": "ROW_COUNT_DROP",
+      "indicator_code": "BI_REER_INDEX",
+      "prev_count": 130,
+      "current_count": 118,
+      "message": "Silent-drop warning for BI_REER_INDEX: observation count fell from 130 to 118."
+    },
+    {
+      "type": "ROW_COUNT_DROP",
+      "indicator_code": "KEMENKEU_APBN_BALANCE_IDR",
+      "prev_count": 130,
+      "current_count": 119,
+      "message": "Silent-drop warning for KEMENKEU_APBN_BALANCE_IDR: observation count fell from 130 to 119."
+    },
+    {
+      "type": "ROW_COUNT_DROP",
+      "indicator_code": "KEMENKEU_APBN_EXPENDITURE_IDR",
+      "prev_count": 130,
+      "current_count": 119,
+      "message": "Silent-drop warning for KEMENKEU_APBN_EXPENDITURE_IDR: observation count fell from 130 to 119."
+    },
+    {
+      "type": "ROW_COUNT_DROP",
+      "indicator_code": "KEMENKEU_APBN_REVENUE_IDR",
+      "prev_count": 130,
+      "current_count": 119,
+      "message": "Silent-drop warning for KEMENKEU_APBN_REVENUE_IDR: observation count fell from 130 to 119."
+    },
+    {
+      "type": "ROW_COUNT_DROP",
+      "indicator_code": "KEMENKEU_SBN_10Y_YIELD",
+      "prev_count": 111,
+      "current_count": 99,
+      "message": "Silent-drop warning for KEMENKEU_SBN_10Y_YIELD: observation count fell from 111 to 99."
+    }
+  ],
   "indicators": {
     "BI_CONSUMER_CONFIDENCE_IKK": {
       "count": 3,
       "min_period": "2026-09",
       "max_period": "2026-11",
       "latest_release_date": "2026-12-08",
-      "age_days": 17,
+      "age_days": 32,
       "source_agency": "Bank Indonesia",
       "status": "OK"
     },
     "BI_FX_RESERVES_USD": {
-      "count": 131,
-      "min_period": "2016-01",
+      "count": 119,
+      "min_period": "2017-01",
       "max_period": "2026-11",
       "latest_release_date": "2026-11-30",
-      "age_days": 17,
+      "age_days": 32,
       "source_agency": "Bank Indonesia",
-      "status": "OK"
+      "status": "WARN"
     },
     "BI_JISDOR_USD_IDR": {
-      "count": 132,
-      "min_period": "2016-01",
+      "count": 120,
+      "min_period": "2017-01",
       "max_period": "2026-12",
       "latest_release_date": "2026-12-31",
-      "age_days": -14,
+      "age_days": 1,
       "source_agency": "Bank Indonesia",
-      "status": "OK"
+      "status": "WARN"
     },
     "BI_PMI_MANUFACTURING": {
       "count": 39,
       "min_period": "2017-Q1",
       "max_period": "2026-Q3",
       "latest_release_date": "2026-10-15",
-      "age_days": 78,
+      "age_days": 93,
       "source_agency": "Bank Indonesia",
       "status": "OK"
     },
     "BI_RATE": {
-      "count": 132,
-      "min_period": "2016-01",
+      "count": 120,
+      "min_period": "2017-01",
       "max_period": "2026-12",
       "latest_release_date": "2026-12-31",
-      "age_days": -14,
+      "age_days": 1,
       "source_agency": "Bank Indonesia",
-      "status": "OK"
+      "status": "WARN"
     },
     "BI_REER_INDEX": {
-      "count": 130,
-      "min_period": "2016-01",
+      "count": 118,
+      "min_period": "2017-01",
       "max_period": "2026-10",
       "latest_release_date": "2026-11-20",
-      "age_days": 47,
+      "age_days": 62,
       "source_agency": "Bank Indonesia",
-      "status": "OK"
+      "status": "WARN"
     },
     "BPS_CPI_TRANSPORT_INDEX": {
       "count": 35,
       "min_period": "2024-01",
       "max_period": "2026-11",
       "latest_release_date": "2026-12-01",
-      "age_days": 17,
+      "age_days": 32,
       "source_agency": "BPS",
       "status": "OK"
     },
@@ -75,7 +132,7 @@
       "min_period": "2016-01",
       "max_period": "2026-10",
       "latest_release_date": "2026-12-01",
-      "age_days": 47,
+      "age_days": 62,
       "source_agency": "BPS",
       "status": "OK"
     },
@@ -84,7 +141,7 @@
       "min_period": "2016-Q1",
       "max_period": "2026-Q3",
       "latest_release_date": "2026-11-05",
-      "age_days": 78,
+      "age_days": 93,
       "source_agency": "BPS",
       "status": "OK"
     },
@@ -93,7 +150,7 @@
       "min_period": "2016-Q1",
       "max_period": "2026-Q3",
       "latest_release_date": "2026-11-05",
-      "age_days": 78,
+      "age_days": 93,
       "source_agency": "BPS",
       "status": "OK"
     },
@@ -102,7 +159,7 @@
       "min_period": "2016-Q1",
       "max_period": "2026-Q3",
       "latest_release_date": "2026-11-05",
-      "age_days": 78,
+      "age_days": 93,
       "source_agency": "BPS",
       "status": "OK"
     },
@@ -111,7 +168,7 @@
       "min_period": "2016-01",
       "max_period": "2026-10",
       "latest_release_date": "2026-12-01",
-      "age_days": 47,
+      "age_days": 62,
       "source_agency": "BPS",
       "status": "OK"
     },
@@ -120,7 +177,7 @@
       "min_period": "2016-01",
       "max_period": "2026-09",
       "latest_release_date": "2026-11-30",
-      "age_days": 78,
+      "age_days": 93,
       "source_agency": "BPS",
       "status": "OK"
     },
@@ -129,7 +186,7 @@
       "min_period": "2016-Q1",
       "max_period": "2026-Q3",
       "latest_release_date": "2026-11-30",
-      "age_days": 78,
+      "age_days": 93,
       "source_agency": "BPS",
       "status": "OK"
     },
@@ -138,7 +195,7 @@
       "min_period": "2024-01",
       "max_period": "2026-11",
       "latest_release_date": "2026-12-01",
-      "age_days": 17,
+      "age_days": 32,
       "source_agency": "BPS",
       "status": "OK"
     },
@@ -147,7 +204,7 @@
       "min_period": "2024-01",
       "max_period": "2026-11",
       "latest_release_date": "2026-12-01",
-      "age_days": 17,
+      "age_days": 32,
       "source_agency": "BPS",
       "status": "OK"
     },
@@ -156,7 +213,7 @@
       "min_period": "2016-01",
       "max_period": "2026-11",
       "latest_release_date": "2026-12-17",
-      "age_days": 17,
+      "age_days": 32,
       "source_agency": "BPS",
       "status": "OK"
     },
@@ -165,7 +222,7 @@
       "min_period": "2024-01",
       "max_period": "2026-11",
       "latest_release_date": "2026-12-01",
-      "age_days": 17,
+      "age_days": 32,
       "source_agency": "BPS",
       "status": "OK"
     },
@@ -174,7 +231,7 @@
       "min_period": "2016-01",
       "max_period": "2026-11",
       "latest_release_date": "2026-12-01",
-      "age_days": 17,
+      "age_days": 32,
       "source_agency": "BPS",
       "status": "OK"
     },
@@ -183,7 +240,7 @@
       "min_period": "2019-01",
       "max_period": "2026-11",
       "latest_release_date": "2026-12-01",
-      "age_days": 17,
+      "age_days": 32,
       "source_agency": "BPS",
       "status": "OK"
     },
@@ -192,7 +249,7 @@
       "min_period": "2016-01",
       "max_period": "2026-10",
       "latest_release_date": "2026-12-01",
-      "age_days": 47,
+      "age_days": 62,
       "source_agency": "BPS",
       "status": "OK"
     },
@@ -201,45 +258,45 @@
       "min_period": "2016-02",
       "max_period": "2026-08",
       "latest_release_date": "2026-11-06",
-      "age_days": 108,
+      "age_days": 123,
       "source_agency": "BPS",
       "status": "OK"
     },
     "KEMENKEU_APBN_BALANCE_IDR": {
-      "count": 130,
-      "min_period": "2016-01",
-      "max_period": "2026-10",
-      "latest_release_date": "2026-11-30",
-      "age_days": 47,
+      "count": 119,
+      "min_period": "2017-01",
+      "max_period": "2026-11",
+      "latest_release_date": "2026-12-31",
+      "age_days": 32,
       "source_agency": "Kemenkeu",
-      "status": "OK"
+      "status": "WARN"
     },
     "KEMENKEU_APBN_EXPENDITURE_IDR": {
-      "count": 130,
-      "min_period": "2016-01",
-      "max_period": "2026-10",
-      "latest_release_date": "2026-11-30",
-      "age_days": 47,
+      "count": 119,
+      "min_period": "2017-01",
+      "max_period": "2026-11",
+      "latest_release_date": "2026-12-31",
+      "age_days": 32,
       "source_agency": "Kemenkeu",
-      "status": "OK"
+      "status": "WARN"
     },
     "KEMENKEU_APBN_REVENUE_IDR": {
-      "count": 130,
-      "min_period": "2016-01",
-      "max_period": "2026-10",
-      "latest_release_date": "2026-11-30",
-      "age_days": 47,
+      "count": 119,
+      "min_period": "2017-01",
+      "max_period": "2026-11",
+      "latest_release_date": "2026-12-31",
+      "age_days": 32,
       "source_agency": "Kemenkeu",
-      "status": "OK"
+      "status": "WARN"
     },
     "KEMENKEU_SBN_10Y_YIELD": {
-      "count": 111,
-      "min_period": "2016-01",
-      "max_period": "2026-12",
-      "latest_release_date": "2026-12-31",
-      "age_days": -14,
+      "count": 99,
+      "min_period": "2017-01",
+      "max_period": "2027-11",
+      "latest_release_date": "2027-12-01",
+      "age_days": -333,
       "source_agency": "Kemenkeu",
-      "status": "OK"
+      "status": "WARN"
     }
   }
 }
